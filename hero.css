@@ -6,7 +6,7 @@ body > header { position:absolute; inset:0 0 auto; z-index:4; padding:16px var(-
 nav { gap:clamp(20px,3vw,60px) }
 nav a { min-height:44px }
 .discipline { display:none }
-html:not([data-theme=light]) body > header { text-shadow:0 1px 5px #000,0 1px 10px #0007 }
+body > header { text-shadow:0 1px 5px #000,0 1px 10px #0007 }
 .contact-link { text-decoration:underline; text-underline-offset:5px }
 .hero { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; padding:76px var(--gutter) clamp(28px,3vw,60px); overflow:clip }
 .hero-atmosphere { grid-column:1/-1; padding:1.75vw 0 3vw; --mx:0; --my:0; --scroll:0 }
@@ -80,82 +80,3 @@ html:not([data-theme=light]) body > header { text-shadow:0 1px 5px #000,0 1px 10
   nav{gap:10px}
 }
 .story p:first-child a{display:inline-block;margin-top:12px;color:var(--ink);padding-block:6px}
-
-/* One continuous scene. Plane coordinates use the scenic plate's 724 x 2172 frame. */
-.landscape,.panorama-links { display:none }
-[data-theme=light] body#top > header:not(.site-header) .home img { filter:invert(1) }
-[data-theme=light] .opening {
-  position:relative; isolation:isolate; overflow:clip; aspect-ratio:1/3;
-  background:#e9e4d7; --edge:4.2vw;
-}
-[data-theme=light] .landscape {
-  display:block; position:absolute; inset:0; pointer-events:none; z-index:-1;
-}
-.landscape .plate { display:block; width:100%; height:100%; object-fit:cover }
-.landscape .plane {
-  position:absolute; width:calc(var(--w) * 100% / 724); height:auto;
-  left:calc(var(--x) * 100% / 724); top:calc(var(--y) * 100% / 2172);
-}
-.landscape .pine { --w:116; --x:321; --y:0; height:auto;
-  mask-image:linear-gradient(to right,transparent 17%,black 34% 72%,transparent 89%),linear-gradient(black 88%,transparent); mask-composite:intersect }
-.landscape .car { --w:470; --x:278; --y:502; filter:drop-shadow(0 .55vw .43vw #0c0a08a6);
-  mask-image:linear-gradient(black 69%,transparent 85%) }
-.landscape .crew { --w:603; --x:-100; --y:767;
-  mask-image:linear-gradient(transparent,black 10% 82%,transparent 100%) }
-.landscape .wheel { --w:745; --x:-5; --y:1017;
-  mask-image:linear-gradient(transparent,black 19% 78%,transparent 94%),linear-gradient(90deg,black 41%,transparent 87%); mask-composite:intersect }
-.landscape .couple { --w:463; --x:264; --y:1458; filter:drop-shadow(0 .38vw .42vw #24130e90) }
-.landscape .milkmaid { --w:826; --x:-54; --y:1740;
-  mask-image:linear-gradient(transparent,black 4% 96%,transparent 100%),linear-gradient(90deg,transparent 2%,black 13% 64%,transparent 96%); mask-composite:intersect }
-.landscape::after {
-  content:""; position:absolute; inset:0;
-  background:linear-gradient(#fbf7eee3,transparent 4.7%),radial-gradient(ellipse 66% 13% at 15% 7%,#fffaf0db 9%,#fffaf09e 52%,transparent 86%),
-    radial-gradient(ellipse 43% 8% at 19% 28%,#080b077d,transparent),
-    radial-gradient(ellipse 36% 7% at 84% 43%,#0a0a07aa,transparent),
-    radial-gradient(ellipse 36% 7% at 85% 54%,#1214099c,transparent),
-    radial-gradient(ellipse 40% 7% at 18% 70%,#1d10098c,transparent),
-    radial-gradient(ellipse 39% 7% at 88% 87%,#1b100880,transparent),
-    linear-gradient(transparent 95%,#080705bc 100%);
-}
-[data-theme=light] .hero { display:block; height:21.4%; padding:0 var(--edge); overflow:visible }
-[data-theme=light] .hero-atmosphere { padding:9.4vw 0 3.4vw }
-[data-theme=light] .hero-atmosphere > :is(img,.layer-back,.layer-front),[data-theme=light] .discipline { display:none }
-[data-theme=light] .hero-atmosphere h1 { font-size:12.9vw; line-height:.89; letter-spacing:-.067em }
-[data-theme=light] .languages-line { margin-top:1.1vw; color:#14160e; font-size:clamp(13px,1.1vw,22px); text-shadow:0 0 5px #fff,0 0 14px #fff }
-[data-theme=light] .hero-actions { margin:0; z-index:3 }
-[data-theme=light] #selected {
-  display:grid; height:75%; padding:0; grid-template-columns:100%; grid-template-rows:19% 19.3% 18.5% 21.3% 21.9%; gap:0;
-}
-[data-theme=light] #selected a {
-  display:flex; align-items:center; padding:0 var(--edge); height:100%; color:#fff; justify-content:flex-start;
-}
-[data-theme=light] #selected :is(img,small) { display:none }
-[data-theme=light] #selected a:is(:nth-child(2),:nth-child(3),:nth-child(5)) { justify-content:flex-end }
-[data-theme=light] #selected span {
-  font-size:5.95vw; line-height:.96; letter-spacing:-.055em; font-weight:500; margin:0; text-shadow:0 .06em .45em #16130e87;
-}
-[data-theme=light] #selected a:nth-child(3) span { width:4.8em; transform:translateY(-.74em) }
-[data-theme=light] #selected a:nth-child(4) span { transform:translateY(-.55em) }
-[data-theme=light] #selected a:nth-child(5) span { transform:translateY(-.65em) }
-[data-theme=light] #selected a:focus-visible { outline:0 }
-[data-theme=light] #selected a:focus-visible span { outline:2px solid; outline-offset:8px }
-[data-theme=light] #selected a:is(:hover,:focus-visible) span { text-underline-offset:.14em; text-decoration-thickness:.032em }
-[data-theme=light] .panorama-links { display:flex; align-items:center; justify-content:space-between; height:3.6%; color:white; padding:0 max(calc(var(--edge) + 52px),86px) 0 var(--edge); font-size:clamp(16px,1.9vw,36px) }
-.panorama-links a { text-decoration:none; padding-block:12px }
-.panorama-links a:hover { text-decoration:underline; text-underline-offset:4px }
-@media(max-width:760px) {
-  [data-theme=light] .opening { aspect-ratio:100/405; --edge:5vw }
-  [data-theme=light] .landscape { width:135%; left:-17.5% }
-  [data-theme=light] .hero-atmosphere { padding:clamp(64px,15vw,96px) 0 4vw }
-  [data-theme=light] .hero-atmosphere h1 { font-size:16.5vw }
-  [data-theme=light] .languages-line { margin-top:9px; font-size:12px }
-  [data-theme=light] #selected span { font-size:7.15vw }
-  [data-theme=light] #selected a:first-child span { transform:translateY(-1.28em) }
-  .landscape::after { box-shadow:inset 0 54px 60px -33px #fff9ee }
-  [data-theme=light] .languages-line { width:max-content; position:relative }
-  [data-theme=light] .languages-line::before { content:""; position:absolute; inset:-54px -68px -54px -120px; z-index:-1; background:radial-gradient(ellipse 50% 49% at center,#fff8ead9 12%,#fff8eaa8 54%,transparent 100%) }
-  [data-theme=light] .landscape .car { --x:236; --y:533 }
-  [data-theme=light] .landscape .couple { --x:214 }
-  [data-theme=light] .landscape .milkmaid { --x:-122 }
-  [data-theme=light] .landscape .wheel { --x:28 }
-}

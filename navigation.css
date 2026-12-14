@@ -1,0 +1,15 @@
+body > header nav { align-items:center }
+@media(max-width:980px) {
+  body > header .home span { display:none }
+  body > header nav { gap:clamp(10px,2.7vw,24px) }
+}
+@media(max-width:480px) {
+  body > header,body > header.site-header { padding-inline:16px; gap:6px }
+  body > header nav { flex:1; justify-content:space-between; gap:4px; max-width:342px }
+  body > header .home img { width:26px }
+}
+@media(max-width:365px) {
+  body > header,body > header.site-header { font-size:12px; padding-inline:10px }
+  body > header .home img { width:21px }
+  body > header .project-index summary { gap:4px }
+}

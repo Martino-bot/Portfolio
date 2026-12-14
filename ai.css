@@ -215,33 +215,3 @@ body:has(.frame) > .site-header{position:absolute;inset:0 0 auto;color:#fff;text
 @media(max-width:760px){
   .slate{background:linear-gradient(to bottom,#0008,transparent 28%),linear-gradient(0deg,#050505 20%,transparent 50%)}
 }
-
-html[data-theme="light"] .feature-text p,html[data-theme="light"] .example>div:first-child p,
-html[data-theme="light"] .case-opening p+p,html[data-theme="light"] .case-text p,
-html[data-theme="light"] .field-notes p,html[data-theme="light"] .builds p,
-html[data-theme="light"] .feature-row>div+div p{color:var(--sub)}
-html[data-theme="light"] :is(#language,#hardware,.end,.field-notes,.feature-row,#voice,.parts){border-color:#c9ccc5}
-html[data-theme="light"] .sample{border-color:#c9ccc5}
-html[data-theme="light"] .audience button{color:#686d67}
-html[data-theme="light"] .audience button[aria-pressed=true]{color:var(--ink)}
-html[data-theme="light"] .hub-demo{background:#e8eae4}
-html[data-theme="light"] .meter{border-color:#c9ccc5}
-html[data-theme="light"] .meter span+span{color:#286b3b}
-html[data-theme="light"] .hub-demo[data-state=low] #reading{color:#715500}
-html[data-theme="light"] .hub-demo button{background:#171916;color:#fff}
-html[data-theme="light"] .hub-demo button:hover{background:#715500}
-html[data-theme="light"] .model-link{color:#715500}
-html[data-theme="light"] .model-link:hover{color:#171916}
-html[data-theme="light"] body:has(.frame) > .site-header .home img{filter:none}
-@media(max-width:760px) {
-  html[data-theme=light] .frame { background-color:var(--paper) }
-  html[data-theme=light] .slate {
-    color:var(--ink);
-    background:linear-gradient(to bottom,#0008,transparent 28%),linear-gradient(to bottom,transparent 54vw,var(--paper) 68vw);
-  }
-  html[data-theme=light] .watch { color:var(--paper); background:var(--ink) }
-  html[data-theme=light] .watch span { color:#d5d8d1 }
-  html[data-theme=light] .studio { background:var(--paper) }
-  html[data-theme=light] .studio-title { color:var(--ink); background:linear-gradient(var(--paper) 25%,#f7f7f3e0 55%,transparent) }
-}
-html[data-theme=light] #photo button { color:white }

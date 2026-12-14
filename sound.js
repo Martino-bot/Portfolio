@@ -25,13 +25,11 @@
   const carClips = [...document.querySelectorAll('.car-work video,#cars .poster video')];
   const syncVideo = { 'red-tape':document.querySelector('#production video') };
   carClips.forEach((v,i) => { syncVideo[edits[i]] = v });
-  const sections = about ? [[about,'sweden']] : home ? [
+  const chapters = about ? [[about,'sweden']] : home ? [
     [document.querySelector('.hero'),'quiet-bomma'],
-    ...[...document.querySelectorAll('#selected a[data-chapter]')].map(section => [section,section.dataset.chapter]),
     ...[...home.children].map(section => [section,section.querySelector('[data-project]').dataset.project]),
     [document.querySelector('#work'),'archive']
   ] : [[document.querySelector('#film'),'le-mecene'],[document.querySelector('#cars'),'coenenvideo']];
-  const standardSections = sections.filter(([section]) => !section.dataset.chapter);
   const tracks = new Set(['reel','le-mecene','bomma','vermeer','red-tape','sweden',...edits]);
   const buffers = new Map(), voices = new Map();
   let context, master, enabled = false, frame, local, hover, hoverHolder, hoverTimer;
@@ -281,8 +279,6 @@
     const blocked = (modal && !scene) || (reel && !reel.hidden) || score?.querySelector('iframe[src]') || manual;
     const parent = scene ? modal : document.body;
     if (button.parentNode !== parent) parent.append(button);
-    const panorama = home && document.documentElement.dataset.theme === 'light';
-    const chapters = panorama ? sections : standardSections;
     const last = chapters.at(-1)[0].getBoundingClientRect();
     button.hidden = Boolean(blocked || (!scene && last.bottom <= 0));
     if (settling && enabled && !document.hidden && !blocked && !scene) return;
@@ -295,9 +291,8 @@
         if (tracks.has(id)) next.set(id,edits.includes(id) ? carVolume : 1);
       }
       else {
-        const half = panorama ? Math.min(innerHeight*overlap,innerWidth*.16) : innerHeight*overlap;
+        const center = innerHeight/2, half = innerHeight*overlap;
         const bounds = chapters.map(([section])=>section.getBoundingClientRect());
-        const center = panorama ? Math.min(innerHeight/2, bounds[0].height*.78 + scrollY*.35) : innerHeight/2;
         // Trigger a timed crossfade at the car chapter's midpoint boundary.
         // It completes even if the visitor parks here between two sections.
         const fade = (distance,i) => {
@@ -452,7 +447,6 @@
   for (const event of ['play','pause','ended','volumechange']) document.addEventListener(event,schedule,true);
   addEventListener('scroll',onScroll,{passive:true});
   addEventListener('resize',schedule);
-  addEventListener('portfolio-themechange',schedule);
   const changes = new MutationObserver(schedule);
   for (const modal of document.querySelectorAll('dialog')) changes.observe(modal,{attributes:true,attributeFilter:['open'],childList:true,subtree:true});
   if (archive) changes.observe(archive,{attributes:true,attributeFilter:['data-selection']});

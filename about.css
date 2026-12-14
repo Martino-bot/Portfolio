@@ -71,11 +71,3 @@ p { max-width:32ch; font-size:clamp(20px,1.9vw,35px); letter-spacing:-.025em; li
   header.site-header,body>header{font-size:13px;padding-inline:12px;gap:6px}
   nav{gap:10px}
 }
-
-html[data-theme="light"] { color-scheme:light; --paper:#f7f7f3; --ink:#171916; --sub:#575c56 }
-html[data-theme="light"] .home img { filter:invert(1) }
-html[data-theme="light"] .skip { background:#f7f7f3 }
-html[data-theme="light"] .forest { opacity:.58 }
-@media(min-width:761px) {
-  html[data-theme="light"] .forest::after { background:linear-gradient(100deg,#f7f7f3aa 0%,#f7f7f388 46%,transparent 72%) }
-}

@@ -1,3 +1,61 @@
+// The continuous edition moves each original and its extension as a single shot.
+// Keep the road still. Schedule only visible shots and settle completely at rest.
+function followExposure(scene) {
+  if (scene.dataset.project === 'coenenvideo') return;
+  let x=0, y=0, pointerX=0, pointerY=0, travel=0;
+  let last=0, frame=0, visible=false, dirty=true;
+  const allowed = () => visible && !document.hidden && !dialog.open && !reduceMotion;
+  function refresh() {
+    dirty=true;
+    if (frame || !allowed()) return;
+    last=performance.now()-16;
+    frame=requestAnimationFrame(draw);
+  }
+  function draw(now) {
+    frame=0;
+    if (!allowed()) return;
+    if (dirty) {
+      const row=scene.getBoundingClientRect();
+      travel=Math.min(.55,Math.max(-.55,((innerHeight-row.top)/(innerHeight+row.height)-.5)*1.1));
+      dirty=false;
+    }
+    const ease=1-Math.exp(-Math.max(0,Math.min(64,now-last))*.00384);
+    last=now;
+    const targetY=travel+pointerY;
+    x+=(pointerX-x)*ease;
+    y+=(targetY-y)*ease;
+    if (Math.abs(pointerX-x)+Math.abs(targetY-y)<.0002) {
+      x=pointerX; y=targetY;
+    } else frame=requestAnimationFrame(draw);
+    scene.style.setProperty('--shot-x',x.toFixed(5));
+    scene.style.setProperty('--shot-y',y.toFixed(5));
+  }
+  scene.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse'||!allowed())return;
+    const b=scene.getBoundingClientRect();
+    pointerX=((event.clientX-b.left)/b.width-.5)*.42;
+    pointerY=(.5-(event.clientY-b.top)/b.height)*.32;
+    refresh();
+  },{passive:true});
+  const resetPointer=()=>{pointerX=pointerY=0;refresh()};
+  scene.addEventListener('pointerleave',resetPointer);
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if(visible) refresh();
+    else { cancelAnimationFrame(frame);frame=0;pointerX=pointerY=0 }
+  },{rootMargin:'60px 0px'}).observe(scene);
+  window.addEventListener('scroll',refresh,{passive:true});
+  window.addEventListener('resize',refresh,{passive:true});
+  document.addEventListener('visibilitychange',refresh);
+  dialog.addEventListener('close',resetPointer);
+  reduced.addEventListener('change',()=>{
+    if(reduceMotion) {
+      cancelAnimationFrame(frame);frame=0;x=y=pointerX=pointerY=0;
+      scene.style.removeProperty('--shot-x');scene.style.removeProperty('--shot-y');
+    } else refresh();
+  });
+}
+
 const find = id => projects.find(project => project.id === id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // Read the preference once per change, outside animation frames.
@@ -83,11 +141,12 @@ loadBackground();
 function moveHero(now) {
   if (reduceMotion || !heroVisible || document.hidden || dialog.open) return;
   heroFrame = requestAnimationFrame(moveHero);
-  if (now-heroPrevious < 30) return;
-  heroTime += Math.min(50,now-heroPrevious)*.001;
+  const delta = Math.min(50,Math.max(0,now-heroPrevious));
+  const ease = 1-Math.exp(-delta*.00316);
+  heroTime += delta*.001;
   heroPrevious = now;
-  heroX += (pointerX-heroX)*.1;
-  heroY += (pointerY-heroY)*.1;
+  heroX += (pointerX-heroX)*ease;
+  heroY += (pointerY-heroY)*ease;
   const scroll = Math.min(1,window.scrollY/hero.offsetHeight);
   atmosphere.style.setProperty('--mx',(heroX+.3*Math.sin(heroTime*.55)).toFixed(3));
   atmosphere.style.setProperty('--my',(heroY+.18*Math.sin(heroTime*.4)).toFixed(3));
@@ -129,10 +188,7 @@ const nearby = new IntersectionObserver(entries => {
       previewReady = true;
       if (selected.length) showPreview(find(previewId) || selected[0]);
     } else {
-      const camera = createProjectScene();
-      const start = () => camera.mount(target, target.querySelector('img'), target.dataset.project);
-      reduced.addEventListener('change', start);
-      start();
+      followExposure(target);
     }
   }
 }, {rootMargin:'380px 0px'});

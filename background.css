@@ -1,0 +1,127 @@
+/* One homepage and one set of cameras. The star changes the scenery only. */
+#background-toggle {
+  position:relative; flex:none; display:grid; place-items:center;
+  width:44px; height:44px; margin-right:-10px; border-radius:50%;
+}
+#background-toggle[aria-pressed=true] { color:#101010; background:#f7f7f5 }
+#background-toggle[aria-pressed=true] svg { fill:currentColor }
+#background-toggle:focus-visible { outline:2px solid white; outline-offset:3px }
+#background-toggle::after {
+  content:attr(title); position:absolute; top:calc(100% + 6px); right:0; pointer-events:none;
+  color:#fff; background:#161616; border-radius:20px; font-size:14px; white-space:nowrap; padding:7px 12px;
+  visibility:hidden;
+}
+@media (hover:hover) { #background-toggle:hover::after { visibility:visible } }
+#background-toggle:focus-visible::after { visibility:visible }
+@media (max-width:480px) { #background-toggle { width:38px; height:38px; margin-right:-7px } }
+@media (max-width:365px) { #background-toggle { width:34px; height:34px } }
+
+/* The Audi, wheels and road are a single original frame, at the same camera coordinates. */
+#featured-films #campaign .home-scene > img {
+  width:64%; height:auto; left:40.6%; top:53%; translate:0 -50%;
+  mask-image:linear-gradient(to right,transparent,black 25%),
+    linear-gradient(transparent 10%,black 30% 70%,transparent 90%);
+  mask-composite:intersect;
+}
+@media (max-width:700px) {
+  #featured-films #campaign .home-scene > img {
+    width:120%; left:-10%; top:41%; mask-image:linear-gradient(transparent 8%,black 26% 76%,transparent 96%);
+  }
+}
+[data-background=ai] #featured-films { isolation:isolate; overflow:visible }
+[data-background=ai] #featured-films .home-scene { isolation:auto; overflow:visible }
+[data-background=ai] #featured-films .home-scene::before {
+  content:""; position:absolute; pointer-events:none; z-index:-1;
+  left:0; right:0; top:50%; transform:translateY(-50%);
+  height:max(112svh,70vw); max-height:calc(100% + 118svh);
+  background:linear-gradient(90deg,#0009,#0004 46%,transparent 80%),
+    var(--frame) var(--origin,50% 50%)/cover no-repeat;
+  mask-image:linear-gradient(transparent,#0005 14%,#000 34% 64%,#0006 82%,transparent);
+  opacity:var(--density,.92);
+}
+[data-background=ai] #featured-films .home-scene[data-project="coenenvideo"]::before {
+  top:53%; height:53vw;
+  background:linear-gradient(90deg,#000b,#0007 42%,transparent 69%),
+    url("media/uhd/coenenvideo-back-2560.webp") center / 100% 79% no-repeat;
+  mask-image:linear-gradient(transparent 10.5%,black 30% 68%,transparent 89.5%);
+}
+[data-background=ai] #featured-films #campaign .home-scene > img {
+  mask-image:linear-gradient(to right,transparent,black 25%),linear-gradient(transparent,black 27% 68%,transparent 95%);
+}
+[data-background=ai] #featured-films .home-scene[data-project="red-tape"]::before {
+  --frame:url("media/truck-extended.webp"); --origin:75% 50%;
+  mask-image:linear-gradient(to right,transparent 36%,#0001 43%,#0006 55%,black 69%),
+    linear-gradient(transparent 8%,black 36% 49%,#0005 65%,transparent 86%);
+  mask-composite:intersect;
+}
+[data-background=ai] #featured-films .home-scene[data-project="bomma"]::before {
+  --frame:url("media/uhd/bomma-back-1920.webp"); --origin:68% 50%;
+}
+[data-background=ai] #featured-films .home-scene[data-project="le-mecene"]::before {
+  --frame:url("media/uhd/le-mecene-back-2560.webp"); --origin:64% 50%; --density:.7;
+  top:calc(100% - max(23vw,35svh)); height:max(59vw,90svh);
+  mask-image:linear-gradient(transparent,black 43% 89%,transparent 97%);
+}
+[data-background=ai] #featured-films .home-scene[data-project="vermeer"]::before { content:none }
+[data-background=ai] #featured-films :is(.film-feature__heading,.film-feature__copy,.film-intro__copy,.campaign-copy,.production-facts) {
+  --sub:#e1e1dc; text-shadow:0 1px 5px #000b,0 1px 15px #0008;
+}
+[data-background=ai] #featured-films .film-feature__heading { color:#eee; position:relative; z-index:1 }
+/* One plate per shot. No transparent masks on people, including file:// fallback. */
+[data-background=ai] #featured-films .home-scene :is(.scene-plate,.scene-fallback[data-framed=true] .scene-layer-back) { display:none }
+[data-background=ai] #featured-films .home-scene[data-project] > :is(canvas,.scene-fallback) {
+  mask-image:none; opacity:1; transition:none;
+}
+[data-background=ai] #featured-films .home-scene[data-project] > .scene-fallback { overflow:hidden }
+/* Keep the copy above the edge lighting. Shadows fall on the cut margins only. */
+[data-background=ai] #featured-films :is(.film-feature__layout,.film-intro,.campaign-copy,.cut) { position:relative; z-index:1 }
+[data-background=ai] #featured-films .home-scene:is([data-project=red-tape],[data-project=bomma],[data-project=vermeer])::after {
+  content:""; position:absolute; pointer-events:none; inset:-28% 0 -32%;
+  --shade:linear-gradient(transparent,#181b14 16.8% 17.7%,transparent 24%);
+  --base:radial-gradient(ellipse 58% 19% at 84% 82%,black 37%,transparent 100%);
+  background:var(--shade),var(--base);
+}
+[data-background=ai] #featured-films .home-scene[data-project="red-tape"]::after {
+  background:linear-gradient(to right,#000 39%,#000c 48%,#0003 58%,transparent 67%),
+    radial-gradient(ellipse 33% 9% at 55% 17.5%,black 27%,transparent),
+    radial-gradient(ellipse 72% 21% at 75% 83%,black 37%,transparent);
+}
+[data-background=ai] #featured-films .home-scene[data-project="vermeer"]::after {
+  background:linear-gradient(transparent 74%,#000 80%,transparent);
+}
+@media (max-width:700px) {
+  [data-background=ai] #featured-films .home-scene[data-project="red-tape"]::after {
+    background:linear-gradient(to right,#000 0%,#0008 11%,transparent 31%),
+      radial-gradient(ellipse 70% 8% at 22% 17.5%,#000 19%,transparent),
+      radial-gradient(ellipse 110% 21% at 50% 84%,#000 49%,transparent);
+  }
+  [data-background=ai] #featured-films .home-scene[data-project="bomma"]::after {
+    --shade:linear-gradient(transparent,#20231b 16.8% 17.7%,transparent 23.5%);
+    --base:radial-gradient(ellipse 110% 15% at 75% 82%,black 42%,transparent);
+  }
+}
+
+@media (min-width:1900px), (min-resolution:1.75dppx) and (min-width:1050px) {
+  [data-background=ai] #featured-films .home-scene[data-project="coenenvideo"]::before { background-image:linear-gradient(90deg,#000b,#0007 42%,transparent 69%),url("media/uhd/coenenvideo-back-3840.webp") }
+  [data-background=ai] #featured-films .home-scene[data-project="bomma"]::before { --frame:url("media/uhd/bomma-back-3840.webp") }
+  [data-background=ai] #featured-films .home-scene[data-project="le-mecene"]::before { --frame:url("media/uhd/le-mecene-back-3840.webp") }
+}
+@media (max-width:700px) {
+  [data-background=ai] #featured-films .home-scene::before { height:104svh }
+  [data-background=ai] #featured-films .home-scene[data-project="red-tape"]::before {
+    --origin:81% 50%;
+    mask-image:linear-gradient(to right,transparent,#0002 9%,#000b 31%,black 45%),
+      linear-gradient(transparent 12%,black 43% 50%,transparent 69%);
+  }
+
+[data-background=ai] #featured-films .home-scene[data-project="le-mecene"]::before {
+    top:calc(100% - 23svh); height:60svh; background-position:56% 50%;
+  }
+  [data-background=ai] #featured-films .home-scene[data-project="coenenvideo"]::before {
+    top:41%; height:130vw; background-size:120% auto;
+    mask-image:linear-gradient(transparent 20%,black 35% 64%,transparent 80%);
+  }
+  [data-background=ai] #featured-films #campaign .home-scene > img {
+    mask-image:linear-gradient(transparent,black 20% 76%,transparent);
+  }
+}

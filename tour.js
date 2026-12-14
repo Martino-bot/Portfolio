@@ -1,3 +1,20 @@
+// Only the background changes. The selected work and the project cameras stay put.
+const backdropButton = document.querySelector('#background-toggle');
+const backdropKey = 'portfolio-expanded-backgrounds';
+function selectBackdrop(enabled) {
+  document.documentElement.dataset.background = enabled ? 'ai' : 'original';
+  backdropButton.setAttribute('aria-pressed',String(enabled));
+  backdropButton.title = enabled ? 'Use original backgrounds' : 'Turn on AI backgrounds';
+}
+try { selectBackdrop(localStorage.getItem(backdropKey)==='on') } catch { selectBackdrop(false) }
+backdropButton.addEventListener('click', event => {
+  event.stopPropagation();
+  const enabled = backdropButton.getAttribute('aria-pressed') !== 'true';
+  selectBackdrop(enabled);
+  try { localStorage.setItem(backdropKey,enabled ? 'on' : 'off') } catch {}
+  window.dispatchEvent(new Event('backgroundchange'));
+});
+
 const find = id => projects.find(project => project.id === id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // Read the preference once per change, outside animation frames.
@@ -5,6 +22,8 @@ let reduceMotion = reduced.matches;
 reduced.addEventListener('change', event => { reduceMotion = event.matches; });
 const order = ['coenenvideo', 'audi', 'aston', 'ford', 'red-tape', 'bomma', 'le-mecene', 'vermeer', 'center-parcs', 'chargelink', 'knob', 'uav', 'charleroi', 'fighting-stereotypes'];
 const archive = [...order.map(find), ...projects.filter(p => !order.includes(p.id))];
+const firstInAll = ['vermeer', 'bomma', 'red-tape', 'le-mecene', 'coenenvideo'];
+const allWork = [...firstInAll.map(find), ...archive.filter(p => !firstInAll.includes(p.id))];
 const thumbnail = (id, width) => `media/optimized/${id}-${width}.webp`;
 const sceneSources = id => [1024,1280,1920,2560,3840].map(width => `${width === 1024 ? thumbnail(id,width) : `media/uhd/${id}-${width}.webp`} ${width}w`).join(', ');
 const dialog = document.querySelector('dialog');
@@ -426,7 +445,7 @@ window.addEventListener('scroll',followArchiveScroll,{passive:true});
 window.addEventListener('resize',followArchiveScroll,{passive:true});
 function renderList() {
   disarmPreview();
-  selected = archive.filter(p => category === 'All' || category === p.category);
+  selected = category === 'All' ? allWork : archive.filter(p => p.category === category);
   list.replaceChildren();
   preview.hidden = !selected.length;
   if (!selected.length) {

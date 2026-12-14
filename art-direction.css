@@ -1,0 +1,81 @@
+/* Private project-opening art direction. Original photographs stay unmodified. */
+dialog.project-page .scene:is([data-project="audi"], [data-project="aston"], [data-project="ford"], [data-project="center-parcs"], [data-project="chargelink"], [data-project="knob"], [data-project="uav"], [data-project="het-journaal"], [data-project="french-alps"], [data-project="racing-tracks"], [data-project="charleroi"], [data-project="het-plan"], [data-project="fighting-stereotypes"]) {
+  --photo-left: 10%;
+  --photo-width: 90%;
+  --photo-focus: 50% 50%;
+  --photo-height: 100%;
+  --shade-left: .72;
+  --shade-middle: .15;
+  --shade-bottom: 48%;
+}
+dialog.project-page .scene:is([data-project="audi"], [data-project="aston"], [data-project="ford"], [data-project="center-parcs"], [data-project="chargelink"], [data-project="knob"], [data-project="uav"], [data-project="het-journaal"], [data-project="french-alps"], [data-project="racing-tracks"], [data-project="charleroi"], [data-project="het-plan"], [data-project="fighting-stereotypes"]) .exposure > img {
+  position: absolute;
+  left: var(--photo-left);
+  top: 0;
+  width: var(--photo-width);
+  max-width: none;
+  height: var(--photo-height);
+  object-fit: cover;
+  object-position: var(--photo-focus);
+  mask-image: linear-gradient(90deg, transparent, #000 19%);
+}
+dialog.project-page .scene:is([data-project="audi"], [data-project="aston"], [data-project="ford"], [data-project="center-parcs"], [data-project="chargelink"], [data-project="knob"], [data-project="uav"], [data-project="het-journaal"], [data-project="french-alps"], [data-project="racing-tracks"], [data-project="charleroi"], [data-project="het-plan"], [data-project="fighting-stereotypes"]) .exposure::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(8 9 9 / var(--shade-left)), rgb(8 9 9 / var(--shade-middle)) 48%, transparent 76%);
+}
+dialog.project-page .scene:is([data-project="audi"], [data-project="aston"], [data-project="ford"], [data-project="center-parcs"], [data-project="chargelink"], [data-project="knob"], [data-project="uav"], [data-project="het-journaal"], [data-project="french-alps"], [data-project="racing-tracks"], [data-project="charleroi"], [data-project="het-plan"], [data-project="fighting-stereotypes"]) .exposure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(0deg, #080909 0%, rgb(8 9 9 / .95) 5%, rgb(8 9 9 / .66) 15%, transparent var(--shade-bottom)), linear-gradient(180deg, rgb(8 9 9 / .28), transparent 27%);
+}
+/* Tight car details retain the original diagonal lines; the wider Mustang
+   frame leaves its roofline and wheels intact above the title. */
+dialog.project-page .scene[data-project="audi"] { --photo-left: 7%; --photo-width: 93%; --photo-focus: 54% 46%; --shade-bottom: 42%; }
+dialog.project-page .scene[data-project="aston"] { --photo-left: 18%; --photo-width: 82%; --photo-focus: 50% 51%; --shade-left: .6; --shade-bottom: 40%; --scene-title-width: 9ch; }
+dialog.project-page .scene[data-project="ford"] { --photo-left: 15%; --photo-width: 85%; --photo-focus: 50% 71%; --shade-bottom: 34%; --scene-title-width: 11ch; }
+/* Bird's eye and the offered hand both remain on screen. */
+dialog.project-page .scene[data-project="center-parcs"] { --photo-left: 14%; --photo-width: 86%; --photo-focus: 56% 44%; --shade-left: .52; --shade-middle: .04; --shade-bottom: 41%; --scene-title-width: 10ch; }
+/* Product images keep their ground plane; only the outer canvas is shaded. */
+dialog.project-page .scene[data-project="chargelink"] { --photo-left: 22%; --photo-width: 78%; --photo-focus: 49% 47%; --shade-left: .6; --shade-middle: .04; --shade-bottom: 39%; }
+dialog.project-page .scene[data-project="knob"] { --photo-left: 24%; --photo-width: 76%; --photo-focus: 48% 52%; --shade-left: .64; --shade-middle: .02; --shade-bottom: 37%; }
+dialog.project-page .scene[data-project="uav"] { --photo-left: 21%; --photo-width: 79%; --photo-focus: 50% 54%; --shade-left: .56; --shade-middle: .02; --shade-bottom: 36%; }
+/* Presenter and driver stay modest in scale, with face detail above the type. */
+dialog.project-page .scene[data-project="het-journaal"] { --photo-left: 18%; --photo-width: 82%; --photo-focus: 50% 33%; --shade-left: .6; --shade-middle: .04; --shade-bottom: 39%; --scene-title-width: 10ch; }
+dialog.project-page .scene[data-project="het-plan"] { --photo-left: 17%; --photo-width: 83%; --photo-focus: 53% 40%; --shade-left: .42; --shade-middle: 0; --shade-bottom: 36%; }
+dialog.project-page .scene[data-project="french-alps"] { --photo-left: 4%; --photo-width: 96%; --photo-focus: 52% 47%; --shade-left: .43; --shade-middle: .02; --shade-bottom: 42%; --scene-title-width: 10ch; }
+dialog.project-page .scene[data-project="racing-tracks"] { --photo-left: 17%; --photo-width: 83%; --photo-focus: 50% 47%; --shade-left: .59; --shade-middle: .03; --shade-bottom: 39%; --scene-title-width: 10ch; }
+dialog.project-page .scene[data-project="charleroi"] { --photo-left: 14%; --photo-width: 86%; --photo-focus: 54% 44%; --shade-left: .26; --shade-middle: 0; --shade-bottom: 38%; }
+dialog.project-page .scene[data-project="fighting-stereotypes"] { --photo-left: 4%; --photo-width: 96%; --photo-focus: 54% 43%; --shade-left: .2; --shade-middle: 0; --shade-bottom: 35%; --scene-title-width: 12ch; --scene-title-size: clamp(3.2rem, 7.7vw, 8rem); }
+@media (max-width: 700px) {
+  dialog.project-page .scene:is([data-project="audi"], [data-project="aston"], [data-project="ford"], [data-project="center-parcs"], [data-project="chargelink"], [data-project="knob"], [data-project="uav"], [data-project="het-journaal"], [data-project="french-alps"], [data-project="racing-tracks"], [data-project="charleroi"], [data-project="het-plan"], [data-project="fighting-stereotypes"]) {
+    --photo-left: 0%;
+    --photo-width: 100%;
+    --photo-height: 85%;
+    --shade-left: .12;
+    --shade-middle: 0;
+    --shade-bottom: 65%;
+  }
+  dialog.project-page .scene:is([data-project="audi"], [data-project="aston"], [data-project="ford"], [data-project="center-parcs"], [data-project="chargelink"], [data-project="knob"], [data-project="uav"], [data-project="het-journaal"], [data-project="french-alps"], [data-project="racing-tracks"], [data-project="charleroi"], [data-project="het-plan"], [data-project="fighting-stereotypes"]) .exposure > img {
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  }
+  dialog.project-page .scene[data-project="audi"] { --photo-focus: 57% 50%; }
+  dialog.project-page .scene[data-project="aston"] { --photo-focus: 40% 54%; --photo-height: 70%; }
+  dialog.project-page .scene[data-project="ford"] { --photo-focus: 50% 70%; --photo-height: 60%; }
+  dialog.project-page .scene[data-project="center-parcs"] { --photo-focus: 64% 46%; --photo-height: 76%; }
+  dialog.project-page .scene[data-project="chargelink"] { --photo-focus: 50% 48%; --photo-height: 74%; }
+  dialog.project-page .scene[data-project="knob"] { --photo-focus: 50% 49%; --photo-height: 76%; }
+  dialog.project-page .scene[data-project="uav"] { --photo-focus: 50% 49%; --photo-height: 76%; }
+  dialog.project-page .scene[data-project="het-journaal"] { --photo-focus: 50% 35%; --photo-height: 72%; }
+  dialog.project-page .scene[data-project="french-alps"] { --photo-focus: 51% 47%; }
+  dialog.project-page .scene[data-project="racing-tracks"] { --photo-focus: 50% 43%; --photo-height: 75%; }
+  dialog.project-page .scene[data-project="charleroi"] { --photo-focus: 58% 43%; --photo-height: 79%; }
+  dialog.project-page .scene[data-project="het-plan"] { --photo-focus: 53% 39%; --photo-height: 73%; }
+  dialog.project-page .scene[data-project="fighting-stereotypes"] { --photo-focus: 62% 44%; --photo-height: 75%; --scene-title-size: clamp(3rem, 12.5vw, 4.5rem); }
+}

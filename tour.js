@@ -75,7 +75,8 @@ const preview = document.querySelector('#preview');
 const phoneArchive = matchMedia('(max-width:650px)');
 const workCount = document.querySelector('.work-count');
 const clips = document.querySelectorAll('.cut video');
-let category = 'All';
+const highlights=[...firstInAll,'center-parcs','chargelink'].map(find);
+let category = 'Highlights';
 let selected = archive;
 let previewId;
 let returnPoint;
@@ -194,6 +195,8 @@ const nearby = new IntersectionObserver(entries => {
 }, {rootMargin:'380px 0px'});
 document.querySelectorAll('#featured-films .home-scene, #featured-films video[data-poster]').forEach(scene => nearby.observe(scene));
 nearby.observe(preview);
+// One persistent camera for the flat truck photograph, shared across selections.
+followExposure(preview);
 
 // Keep the current image visible while the next selection decodes.
 let previewReady = false, previewTimer, previewFadeTimer, previewFading = false, shown, previewRevision = 0;
@@ -232,7 +235,7 @@ function showPreview(item) {
     scene.append(image);
     previewScenes[incoming] = scene;
     preview.append(scene);
-    await Promise.all([image.decode().catch(() => {}),view.mount(scene,image,item.id)]);
+    await Promise.all([image.decode().catch(() => {}),item.id === 'red-tape' ? null : view.mount(scene,image,item.id)]);
     if (revision !== previewRevision || !scene.isConnected) { scene.remove(); return }
     const previous = shown;
     const outgoing = currentView;
@@ -345,6 +348,7 @@ function revealFacts(list) {
   });
 }
 function clearProjectMedia() {
+  window.stopExposure?.();
   projectScene.stop();
   article.querySelectorAll('.production-facts li').forEach(li => factObserver?.unobserve(li));
   article.replaceChildren();
@@ -450,7 +454,7 @@ function chooseProject(event, row) {
   disarmPreview();
   openProject(id, selected.map(p => p.id));
 }
-preview.onclick = event => chooseProject(event,list.querySelector('.previewing'));
+preview.onclick = event => { const row=list.querySelector('.previewing'); if(row) chooseProject(event,row) };
 // Scrolling can move a row under a parked mouse and generate a pointerenter.
 // Only a change of pointer position counts as choosing a different preview.
 window.addEventListener('pointermove', e => {
@@ -472,7 +476,7 @@ function followArchiveScroll() {
     const first = list.querySelector('.row').getBoundingClientRect();
     const archiveTop = document.querySelector('.archive').getBoundingClientRect().top;
     // At the Work anchor the first row starts the sequence, even on a tall screen.
-    const target = phoneArchive.matches ? stage.height*.59 : Math.min(innerHeight*.58, first.top-archiveTop+first.height/2);
+    const target = phoneArchive.matches ? Math.max(230,stage.height*.44)+first.height/2 : Math.min(innerHeight*.58, first.top-archiveTop+first.height/2);
     list.style.setProperty('--archive-line',`${target}px`);
     if (phoneArchive.matches) {
       // Fade outgoing names before they reach the subject. Keep native page scrolling.
@@ -484,7 +488,8 @@ window.addEventListener('scroll',followArchiveScroll,{passive:true});
 window.addEventListener('resize',followArchiveScroll,{passive:true});
 function renderList() {
   disarmPreview();
-  selected = category === 'All' ? allWork : archive.filter(p => p.category === category);
+  selected = category === 'Highlights' ? highlights : category === 'All' ? allWork : archive.filter(p => p.category === category);
+  list.closest('.archive').dataset.filter=category;
   list.replaceChildren();
   preview.hidden = !selected.length;
   if (!selected.length) {
@@ -509,7 +514,7 @@ function renderList() {
     row.onfocus = () => {
       if (phoneArchive.matches && row.matches(':focus-visible')) {
         const box = row.getBoundingClientRect();
-        const line = preview.clientHeight*.59;
+        const line = Math.max(230,preview.clientHeight*.44)+box.height/2;
         if (box.top < line-box.height || box.bottom > innerHeight) {
           window.scrollBy({top:box.top+box.height/2-line,behavior:'instant'});
         }
@@ -523,6 +528,8 @@ function renderList() {
 }
 for (const button of document.querySelectorAll('.filters button')) {
   button.onclick = () => {
+    // Release the incoming fragment so WebKit cannot snap to it again after a layout change.
+    if (phoneArchive.matches && location.hash==='#work') history.replaceState(history.state,'',location.pathname+location.search);
     category = button.textContent;
     for (const b of button.parentElement.children) b.setAttribute('aria-pressed', b === button);
     renderList();
@@ -844,9 +851,8 @@ async function openProject(id, ids, fromHistory = false) {
     const title = document.createElement('h2');
     title.id = 'detail-title';
     title.textContent = item.title;
-    scene.append(still,title);
-    // Mount after showModal so the scene has its final measurable dimensions.
-    ready.push(() => projectScene.mount(scene,still,item.id));
+    window.frameProject(scene,still,title,item);
+    ready.push(() => window.moveExposure(scene,dialog));
     ready.push(() => still.decode().finally(() => delete still.dataset.pending));
     const intro = add('div','',{className:'story'});
     intro.append(add('p', item.role),add('p', item.story));
@@ -902,6 +908,7 @@ async function openProject(id, ids, fromHistory = false) {
       } else window.galleryImage?.(photo,'100vw');
     });
     if (item.recognition) add('p', item.recognition);
+    window.styleProjectBody?.(article,item);
   }
   forward.hidden = ids.length < 2;
   const nextId = ids[(ids.indexOf(id)+1) % ids.length];
@@ -979,7 +986,9 @@ document.addEventListener('click', event => {
   const id = link?.hash.slice(1);
   if (!link || link.target || link.hasAttribute('download') || !find(id)) return;
   event.preventDefault();
-  openProject(id, archive.map(p => p.id));
+  const sequence=link.closest('#selected,#featured-films') && firstInAll.includes(id)
+    ? [...document.querySelectorAll('#selected a')].map(a=>a.hash.slice(1)) : allWork.map(p=>p.id);
+  openProject(id, sequence);
 });
 function followLink() {
   if (reelDismissPoint) {
@@ -993,7 +1002,7 @@ function followLink() {
   if (find(id) || id === 'reel' || localFilm(id)) {
     if (id === 'reel') { openReel(true); return }
     if (!dialog.open || active !== id) {
-      openProject(id, history.state?.portfolioProject?.ids || (id === 'reel' ? ['reel'] : archive.map(p => p.id)), true);
+      openProject(id, history.state?.portfolioProject?.ids || (id === 'reel' ? ['reel'] : allWork.map(p => p.id)), true);
     }
   } else {
     closeProject();
@@ -1007,7 +1016,7 @@ function openInitialProject() {
   const initialProject = location.hash.slice(1);
   if ((find(initialProject) || initialProject === 'reel' || localFilm(initialProject)) && !history.state?.portfolioProject) {
     history.replaceState(history.state, '', location.pathname + location.search);
-    openProject(initialProject, find(initialProject) ? archive.map(p => p.id) : [initialProject]);
+    openProject(initialProject, find(initialProject) ? allWork.map(p => p.id) : [initialProject]);
   }
   followLink();
 }

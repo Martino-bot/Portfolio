@@ -1,0 +1,110 @@
+/* One photographic plane per scene, with wings registered to the source frame. */
+.scene:is([data-project=bomma],[data-project=vermeer],[data-project=red-tape],[data-project=le-mecene]) .exposure {
+  container-type:size;
+  --w:calc(var(--h) * 1.7777778);
+  --x:calc(var(--anchor) - var(--w) * var(--focus));
+  --y:calc(var(--center) - var(--h) * .5);
+}
+.scene:is([data-project=bomma],[data-project=vermeer],[data-project=red-tape],[data-project=le-mecene]) .exposure > img {
+  left:var(--x);top:var(--y);width:var(--w);height:var(--h);max-width:none;object-fit:fill;
+}
+.scene[data-project=bomma] .exposure {
+  --room:url(media/scenery/portrait-room-1920.webp);
+  --anchor:72cqw;--focus:.632;--center:51cqh;--h:min(90cqh,max(45cqw,83cqh));
+  background:linear-gradient(130deg,#161910,#131610 55%,#0e1110);
+}
+.scene[data-project=bomma] .exposure::before {
+  content:"";left:calc(var(--x) - var(--w)*.44077);top:calc(var(--center) - var(--h)*.77063);
+  width:calc(var(--w)*1.53535);height:calc(var(--h)*1.59164);background:var(--room) center/100% 100% no-repeat;
+  mask-image:linear-gradient(90deg,transparent 1%,black 16% 91%,transparent 99.7%);
+  clip-path:inset(3px);
+}
+.scene[data-project=bomma] .exposure > img {
+  mask-image:linear-gradient(90deg,transparent 1%,black 17% 92%,transparent 99%),linear-gradient(transparent 1%,black 5% 91%,transparent 99%);
+  mask-composite:intersect;clip-path:inset(2px);
+}
+.scene[data-project=vermeer] .exposure {
+  --room:url(media/scenery/dutch-room-1920.webp);--coat:url(media/scenery/vermeer-finish-garment-1920.webp);
+  --anchor:70cqw;--focus:.54735;--center:42cqh;--h:84cqh;
+  background:linear-gradient(90deg,#090b0b3d,#07090833),var(--room) center 46%/cover no-repeat;
+}
+.scene[data-project=vermeer] .exposure::before {
+  content:"";left:var(--x);top:var(--y);width:var(--w);height:var(--w);
+  background:var(--coat) center/100% 100% no-repeat;
+  mask-image:linear-gradient(transparent 47.25%,black 56.25% 66%,#000b 79%,#0003 91%,transparent 99%);
+}
+.scene[data-project=vermeer] .exposure > img {mask-image:linear-gradient(black 84%,transparent)}
+.scene[data-project=le-mecene] .exposure {
+  --room:url(media/scenery/gallery-wings-1920.webp);
+  --anchor:70cqw;--focus:.485;--h:max(37.4cqw,76cqh);--center:48cqh;
+  background:linear-gradient(90deg,#13080954,transparent),var(--room) left top/183% 145% no-repeat;
+}
+.scene[data-project=le-mecene] .exposure::before {
+  content:"";left:calc(var(--x) - var(--w)*1.361);top:calc(var(--center) - var(--h)*.84068);
+  width:calc(var(--w)*2.3602);height:calc(var(--h)*1.678);background:var(--room) center/100% 100% no-repeat;
+  mask-image:linear-gradient(to right,transparent,black 16% 99.5%,transparent);
+}
+.scene[data-project=le-mecene] .exposure > img {
+  mask-image:linear-gradient(90deg,transparent .3%,black 14% 92%,transparent 99.6%),linear-gradient(transparent 1%,black 17% 98%,transparent);
+  mask-composite:intersect;
+}
+.scene[data-project=red-tape] .exposure {
+  --wall:url(media/scenery/truck-extended-1920.webp);
+  --h:max(40cqw,100cqh);--center:calc(var(--h)*.497);--anchor:100cqw;--focus:.998;
+  background:linear-gradient(165deg,#070807,#131510 65%,#0a0b08);
+}
+.scene[data-project=red-tape] .exposure::before{
+  content:"";inset:0;background:linear-gradient(90deg,#06070618,#05070420 32%,#09090866 61%,#0708062b),
+     var(--wall) 16% 46% / 159% 110% no-repeat;
+  mask-image:linear-gradient(90deg,black calc(var(--x) - 14cqw),#000a calc(var(--x) - 6cqw),transparent calc(var(--x) + 1cqw));
+}
+.scene[data-project=red-tape] .exposure > img {
+  mask-image:var(--profile),var(--aisle);mask-composite:add;mask-repeat:no-repeat;
+}
+.scene[data-project=coenenvideo] .exposure > img {object-position:50% 55%;mask-image:none}
+@media(min-width:1650px), (min-resolution:1.55dppx) and (min-width:830px){
+  .scene[data-project=bomma] .exposure {--room:url(media/scenery/portrait-room-3840.webp)}
+  .scene[data-project=vermeer] .exposure {--room:url(media/scenery/dutch-room-3840.webp);--coat:url(media/scenery/vermeer-finish-garment-3840.webp)}
+  .scene[data-project=le-mecene] .exposure {--room:url(media/scenery/gallery-wings-3840.webp)}
+  .scene[data-project=red-tape] .exposure {--wall:url(media/scenery/truck-extended-3840.webp)}
+}
+@media(max-aspect-ratio:6/5){
+  .scene[data-project=red-tape] .exposure {--anchor:52cqw;--focus:.446}
+  .scene[data-project=bomma] .exposure {--anchor:61cqw;--h:78cqh;--center:44cqh}
+  .scene[data-project=le-mecene] .exposure {--anchor:50cqw;--h:min(88cqw,73cqh);--center:44cqh}
+}
+@media(max-width:700px){
+  .scene[data-project=vermeer] .exposure {--anchor:61cqw;--h:71cqh;--center:37cqh}
+  .scene[data-project=bomma]{--scene-title-size:11.2vw}
+  .scene[data-project=coenenvideo] .exposure > img {object-position:50% 50%;height:88%;mask-image:linear-gradient(black 74%,transparent 100%)}
+}
+
+@media(min-aspect-ratio:19/10) {
+  .scene[data-project=bomma] .exposure {--anchor:74cqw;--center:53cqh}
+  .scene[data-project=coenenvideo] .exposure > img {object-position:50% 49%}
+}
+@media(min-width:701px) {
+  .scene[data-project="audi"] {--edge:#42566e}
+  .scene[data-project="aston"] {--edge:#0c6151}
+  .scene[data-project="ford"] {--edge:#675348}
+  .scene[data-project="center-parcs"] {--edge:#545f41}
+  .scene[data-project="chargelink"] {--edge:#bdb9b5}
+  .scene[data-project="knob"] {--edge:#ada7a2}
+  .scene[data-project="uav"] {--edge:#94a9b5}
+  .scene[data-project="het-journaal"] {--edge:#485287}
+  .scene[data-project="french-alps"] {--edge:#568198}
+  .scene[data-project="racing-tracks"] {--edge:#555342}
+  .scene[data-project="het-plan"] {--edge:#224448}
+  .scene[data-project="charleroi"] {--edge:#161712}
+  .scene[data-project="fighting-stereotypes"] {--edge:#101519}
+  .scene[data-project]:not([data-project=bomma],[data-project=vermeer],[data-project=le-mecene],[data-project=red-tape],[data-project=coenenvideo]) .exposure {
+    background:radial-gradient(ellipse 75% 124% at 48% 14%,var(--edge),#080909 86%);
+  }
+}
+dialog.project-page .story p:first-child a.open-film {
+  display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;
+  color:#090a09;background:#f2f1ed;border-radius:32px;text-decoration:none;
+  font-size:15px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;
+}
+.open-film::before {content:"";border-block:6px solid transparent;border-left:10px solid}
+dialog.project-page .story p:first-child a.open-film:hover {background:#fff}

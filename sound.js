@@ -151,19 +151,28 @@
       voices.delete(id);
     },seconds*1000+40);
   }
-  function start(id, buffer) {
-    if (voices.has(id)) return voices.get(id);
+  function attach(id, buffer, level, fadeIn = 0) {
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    const level = context.createGain();
-    level.gain.value = 0;
-    source.connect(level).connect(master);
+    const trim = context.createGain();
+    source.connect(trim).connect(level);
     const video = syncVideo[id];
     const offset = video && !video.paused ? video.currentTime % buffer.duration : 0;
     const now = context.currentTime;
+    if (fadeIn) {
+      trim.gain.setValueAtTime(0,now);
+      trim.gain.linearRampToValueAtTime(1,now+fadeIn);
+    }
     source.start(now,offset);
-    const voice = {source,level,origin:now-offset,from:0,to:0,when:now,duration:1};
+    return {source,trim,origin:now-offset};
+  }
+  function start(id, buffer) {
+    if (voices.has(id)) return voices.get(id);
+    const level = context.createGain();
+    level.gain.value = 0;
+    level.connect(master);
+    const voice = {...attach(id,buffer,level),level,from:0,to:0,when:context.currentTime,duration:1};
     voices.set(id,voice);
     return voice;
   }
@@ -192,8 +201,11 @@
     }
     const commit = decoded => {
       if (mix !== next) return;
-      const enteringEdit = edits.some(id => next.has(id));
-      const seconds = quick || enteringEdit ? .09 : continuous ? scrollSeconds : fadeSeconds;
+      // Only a switch between two car edits needs a short handoff. Entering
+      // the chapter from the quiet opening gets the full equal-power fade.
+      const swappingEdits = edits.some(id => next.has(id)) &&
+        edits.some(id => !next.has(id) && voices.get(id)?.to > 0);
+      const seconds = quick || swappingEdits ? .09 : continuous ? scrollSeconds : fadeSeconds;
       // Only carry the strongest outgoing cue through a full handoff. A
       // previous fade can still be active when the visitor changes direction.
       const outgoing = [...voices].filter(([id]) => !next.has(id));
@@ -248,8 +260,8 @@
       else {
         const center = innerHeight/2, half = innerHeight*overlap;
         const bounds = chapters.map(([section])=>section.getBoundingClientRect());
-        // A visitor can stop at a section boundary. Switch at the midpoint
-        // around Coenenvideo so a car edit never loops under another track.
+        // Trigger a timed crossfade at the car chapter's midpoint boundary.
+        // It completes even if the visitor parks here between two sections.
         const fade = (distance,i) => {
           if (chapters[i]?.[1] === 'coenenvideo' || chapters[i-1]?.[1] === 'coenenvideo')
             return distance >= 0 ? 1 : 0;
@@ -326,11 +338,17 @@
       const buffer = voice.source.buffer;
       const delta = Math.abs((context.currentTime-voice.origin)%buffer.duration-video.currentTime);
       if (Math.min(delta,Math.abs(delta-buffer.duration)) < .22) return;
-      // Resynchronise silently looping previews without cutting the old source.
-      voices.delete(id);
-      ramp(voice,0,.15);
-      setTimeout(() => { voice.source.stop(); voice.source.disconnect(); voice.level.disconnect() },190);
-      ramp(start(id,buffer),mix.get(id) || 0,.15);
+      // Align the clip upstream of its chapter gain. A late video start must
+      // never rush an in-progress 2.4 second fade to full volume.
+      const {source,trim} = voice;
+      const now = context.currentTime;
+      const from = trim.gain.value;
+      trim.gain.cancelScheduledValues(now);
+      trim.gain.setValueAtTime(from,now);
+      trim.gain.linearRampToValueAtTime(0,now+.15);
+      Object.assign(voice,attach(id,buffer,voice.level,.15));
+      source.stop(now+.16);
+      source.addEventListener('ended',()=>{ source.disconnect(); trim.disconnect() },{once:true});
     };
     video.addEventListener('playing',sync);
     video.addEventListener('seeked',sync);

@@ -120,8 +120,12 @@ dialog.loading article,dialog.loading .detail-footer { opacity:0; transition:non
 #reel-handle { display:flex; align-items:center; gap:9px; min-height:44px; padding:0 10px; cursor:grab; touch-action:none; font-size:14px }
 #reel-handle:active { cursor:grabbing }
 #reel-handle span { font-size:24px; opacity:.65 }
-#reel-close { display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; background:var(--player-control); font-size:28px; line-height:1 }
-#reel-close:hover { background:var(--player-control-hover) }
+#reel-close,#score-player button { display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; background:var(--player-control); font-size:28px; line-height:1 }
+#reel-close:hover,#score-player button:hover { background:var(--player-control-hover) }
+#score-player { margin:0; padding:0; left:auto; top:auto; width:min(420px,calc(100% - 32px)); display:none }
+#score-player:popover-open { display:block }
+#score-player a { margin-left:8px; font-size:14px }
+#score-player iframe { display:block; width:100%; aspect-ratio:16/9; min-height:200px; max-height:calc(100dvh - 86px); border:0 }
 .floating-reel video { display:block; width:100%; max-height:calc(100dvh - 84px); margin:0; aspect-ratio:16/9; object-fit:contain; background:var(--paper) }
 @media (max-width:650px) { .floating-reel { right:16px; bottom:16px } .project-page #close { padding:0 } }
 article h2,article p,#forward,.media-links { margin:0 5% 22px }

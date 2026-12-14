@@ -613,6 +613,21 @@ function localFilm(route) {
   const link=document.querySelector(`a[data-play-film="${id}"]`), project=find(id);
   return link && {title:project.title,src:link.href,poster:project.image};
 }
+const scorePlayer = document.querySelector('#score-player');
+const scoreLink = document.querySelector('#score-link');
+if (scorePlayer?.showPopover && location.protocol !== 'file:') {
+  scoreLink.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!reelPlayer.hidden) dismissReel();
+    scorePlayer.showPopover();
+  };
+  scorePlayer.addEventListener('beforetoggle',event => {
+    const frame = scorePlayer.querySelector('iframe');
+    if (event.newState === 'open') frame.src = 'https://www.youtube-nocookie.com/embed/mbm3Llu2114?playsinline=1&autoplay=1';
+    else frame.removeAttribute('src');
+  });
+}
 const reelPlayer = document.querySelector('#reel-player');
 const reelVideo = reelPlayer.querySelector('video');
 const reelHandle = document.querySelector('#reel-handle');
@@ -656,6 +671,7 @@ function closeReel(restoreFocus=true) {
   }
 }
 function openReel(fromHistory=false) {
+  scorePlayer?.hidePopover?.();
   if (!reelPlayer.hidden) return;
   const switching=dialog.open;
   reelOpener=switching ? opener : (fromHistory ? reelOpener : document.activeElement);

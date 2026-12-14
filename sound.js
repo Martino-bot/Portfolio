@@ -18,6 +18,8 @@
   const about = document.querySelector('main#about');
   const archive = document.querySelector('#preview');
   const reel = document.querySelector('#reel-player');
+  const score = document.querySelector('#score-player');
+  score?.addEventListener('toggle',schedule);
   const edits = ['audi','aston','ford'];
   const carClips = [...document.querySelectorAll('.car-work video,#cars .poster video')];
   const syncVideo = { 'red-tape':document.querySelector('#production video') };
@@ -135,7 +137,8 @@
     }
     const commit = decoded => {
       if (mix !== next) return;
-      const seconds = quick ? .09 : continuous ? scrollSeconds : fadeSeconds;
+      const enteringEdit = edits.some(id => next.has(id));
+      const seconds = quick || enteringEdit ? .09 : continuous ? scrollSeconds : fadeSeconds;
       // Only carry the strongest outgoing cue through a full handoff. A
       // previous fade can still be active when the visitor changes direction.
       const outgoing = [...voices].filter(([id]) => !next.has(id));
@@ -173,7 +176,7 @@
     const modal = document.querySelector('dialog[open]');
     const scene = modal?.querySelector('.scene[data-project]');
     const manual = [...document.querySelectorAll('video')].some(video => !video.paused && !video.ended && !video.muted);
-    const blocked = (modal && !scene) || (reel && !reel.hidden) || manual;
+    const blocked = (modal && !scene) || (reel && !reel.hidden) || score?.querySelector('iframe[src]') || manual;
     const parent = scene ? modal : document.body;
     if (button.parentNode !== parent) parent.append(button);
     const last = chapters.at(-1)[0].getBoundingClientRect();
@@ -190,16 +193,17 @@
       else {
         const center = innerHeight/2, half = innerHeight*overlap;
         const bounds = chapters.map(([section])=>section.getBoundingClientRect());
-        // A short hero can already be in the blend zone at the top of the page.
-        // Keep that first handoff centred on the cut, starting at the earliest at scroll 0.
-        const opening = home ? Math.min(half,Math.max(1,
-          scrollY+(bounds[0].bottom+bounds[1].top)/2-center)) : half;
-        const fade = (distance,span) => Math.max(0,Math.min(1,.5 + distance/(2*span)));
+        // A visitor can stop at a section boundary. Switch at the midpoint
+        // around Coenenvideo so a car edit never loops under another track.
+        const fade = (distance,i) => {
+          if (chapters[i]?.[1] === 'coenenvideo' || chapters[i-1]?.[1] === 'coenenvideo')
+            return distance >= 0 ? 1 : 0;
+          return Math.max(0,Math.min(1,.5 + distance/(2*half)));
+        };
         chapters.forEach(([,name], i) => {
           const begin = i ? (bounds[i-1].bottom+bounds[i].top)/2 : -Infinity;
           const end = i+1 < bounds.length ? (bounds[i].bottom+bounds[i+1].top)/2 : last.bottom;
-          const weight = Math.min(fade(center-begin,i===1 ? opening : half),
-                                  fade(end-center,i===0 ? opening : half));
+          const weight = Math.min(fade(center-begin,i),1-fade(center-end,i+1));
           if (weight < .002) return;
           let id = name === 'archive' ? archive.dataset.selection : name;
           if (id === 'coenenvideo') { cars = true; id = edits[hover ?? car] }
@@ -246,7 +250,7 @@
   };
   document.addEventListener('click', event => {
     if (!event.isTrusted || enabled || muted || button.contains(event.target)) return;
-    if (event.target.closest('video,audio,iframe,a[download],a[target="_blank"],a[href^="mailto:"]')) return;
+    if (event.target.closest('video,audio,iframe,#score-player,a[download],a[target="_blank"],a[href^="mailto:"]')) return;
     setSound(true);
   });
 

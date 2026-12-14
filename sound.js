@@ -58,18 +58,22 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   reduced.addEventListener('change',schedule);
   let cue, beatTimer, cueStart, lastBeat = -Infinity, pulses = [];
+  // The two rings run from the inside rim toward the speaker on each accent.
+  const ripples = rings.map((_,i) => [0,.1,.25,.5,.75,1].map(t => ({
+    offset:t, transform:`scale(${.98-.5*t})`,
+    opacity:Math.min(1,t*10)*(1-t)**1.35*(.94-i*.2)
+  })));
   function pulse() {
     if (!cue || enabled || button.hidden || document.hidden || reduced.matches) return;
     const now = performance.now();
     // A loop's last and first accents can be closer than the ones inside it.
     if (now-lastBeat >= 620) {
       lastBeat = now;
-      pulses = [button.animate([
-        {scale:'1'}, {scale:'1.115',offset:.19}, {scale:'.985',offset:.6}, {scale:'1'}
-      ],{duration:420,easing:'ease-out'})];
-      rings.forEach((ring,i) => pulses.push(ring.animate([
-        {transform:'scale(1)',opacity:.78-i*.23}, {transform:'scale('+(1.80-i*.2)+')',opacity:0}
-      ],{duration:790,delay:i*118,easing:'cubic-bezier(.16,.55,.42,1)'})));
+      pulses.forEach(animation => animation.cancel());
+      pulses = [button.querySelector('svg').animate([
+        {scale:'1'}, {scale:'1.035',offset:.10}, {scale:'1.012',offset:.5}, {scale:'1'}
+      ],{duration:760})];
+      rings.forEach((ring,i) => pulses.push(ring.animate(ripples[i],{duration:790,delay:i*118})));
     }
     queueBeat();
   }

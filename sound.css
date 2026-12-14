@@ -13,7 +13,7 @@
 #sound-switch:focus-visible { outline:2px solid white; outline-offset:4px }
 #sound-switch svg { width:21px; height:21px; pointer-events:none }
 #sound-switch > span {
-  position:absolute; inset:-1px; border:1px solid currentColor; border-radius:50%;
+  position:absolute; inset:0; border:1px solid currentColor; border-radius:50%;
   opacity:0; pointer-events:none;
 }
 #sound-switch[aria-pressed=true] > span { display:none }

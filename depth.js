@@ -205,9 +205,18 @@ function createProjectScene() {
     };
     try {
       const relief = ['audi','aston'].includes(id);
-      const framed = (archiveScene && !['knob','uav'].includes(id)) || relief || ['red-tape','coenenvideo','center-parcs','het-plan'].includes(id);
-      const targetWidth = () => [1280,1920,2560,3840].find(width => width >= scene.clientWidth*(devicePixelRatio || 1)) || 3840;
-      let assetWidth = targetWidth();
+      const framed = (archiveScene && !['knob','uav'].includes(id)) || (id==='knob' && !inline) || relief || ['red-tape','coenenvideo','center-parcs','het-plan'].includes(id);
+      const targetWidth = (factor=1) => [1280,1920,2560,3840].find(width => width >= scene.clientWidth*(devicePixelRatio || 1)*factor) || 3840;
+      const compositionForScene = () => {
+        const style = getComputedStyle(scene);
+        return ['--art-height','--art-focus','--art-x','--art-y','--art-width','--archive-height'].map(name =>
+          Number(style.getPropertyValue(name)));
+      };
+      const sourceFactor = (source,composition) => {
+        const [width]=geometry(scene.clientWidth,scene.clientHeight,source.naturalWidth/source.naturalHeight,composition,framed,archiveScene);
+        return Math.max(1,width*(framed ? 1.018 : 1.056));
+      };
+      let assetWidth = targetWidth(image.naturalWidth && image.naturalHeight && scene.clientHeight ? sourceFactor(image,compositionForScene()) : 1);
       const layer = name => load(`media/uhd/${id}-${name}-${assetWidth}.webp`)
         .catch(() => load(`media/layers/${id}-${name}.webp`));
       let [pair,depth] = await Promise.all([
@@ -224,7 +233,9 @@ function createProjectScene() {
       let resident=false;
       let upgrading=false;
       async function sharpen() {
-        const width=targetWidth();
+        // Cover and product compositions can extend well beyond the viewport.
+        // Pick a source tier for the image's rendered width, including its zoom.
+        const width=targetWidth(sourceFactor(photo,composition));
         if (!visible || upgrading || width<=assetWidth) return;
         upgrading=true;
         try {
@@ -244,7 +255,7 @@ function createProjectScene() {
         } catch { /* Retain the already decoded scene if the larger tier fails. */ }
         finally {
           upgrading=false;
-          if (assetWidth===width && targetWidth()>width) sharpen();
+          if (assetWidth===width) sharpen();
         }
       }
       function upload() {
@@ -297,9 +308,7 @@ function createProjectScene() {
       let composition, portrait;
       function measure() {
         portrait = matchMedia('(max-width: 700px)').matches;
-        const style = getComputedStyle(scene);
-        composition = ['--art-height','--art-focus','--art-x','--art-y','--art-width','--archive-height'].map(name =>
-          Number(style.getPropertyValue(name)));
+        composition = compositionForScene();
         if (portrait && !framed && pair && title && !inline) {
           const box = surfaceImage.getBoundingClientRect();
           const heading = title.getBoundingClientRect();
@@ -354,14 +363,18 @@ function createProjectScene() {
         if (version !== revision || !visible || document.hidden || (inline && dialog.open)) return;
         frame=requestAnimationFrame(tick);
         if (now-previous < 30) return;
-        time += Math.min(50,now-previous)*.001;
+        const elapsed=now-previous;
+        time += Math.min(50,elapsed)*.001;
         previous = now;
-        x += (dx-x)*.12;
-        y += (dy+scroll-y)*.12;
+        const damping=1-Math.exp(-elapsed*.00384);
+        x += (dx-x)*damping;
+        y += (dy+scroll-y)*damping;
+        const settled=Math.abs(dx-x)+Math.abs(dy+scroll-y)<.0002;
+        if (settled) { x=dx; y=dy+scroll }
         paint();
         // Settle completely at rest: scroll response is distinguishable from
         // ambient animation, and a static UHD frame consumes no draw loop.
-        if (Math.abs(dx-x)+Math.abs(dy+scroll-y)<.0002 && (inline || time>5)) {
+        if (settled && (inline || time>5)) {
           cancelAnimationFrame(frame);
           frame=null;
         }

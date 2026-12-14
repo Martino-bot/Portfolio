@@ -54,8 +54,8 @@ const projects = [
     ],
     "excerpt": "media/features/bomma-hands-excerpt.mp4",
     "poster": "media/features/bomma-hands.webp",
-    "photos": ["media/features/bomma-grandmother-source.webp", "bomma-bompa2.png"],
-    "photoAlts": ["My grandmother at home", "My grandfather at the wheel, seen from the back seat"]
+    "photos": ["media/uhd/driver-1920.webp", "media/features/bomma-hands.webp"],
+    "photoAlts": ["My grandfather at the wheel, seen from the back seat", "My grandparents’ hands and wedding rings"]
   },
   {
     "id": "ford",

@@ -32,7 +32,7 @@
   ] : [[document.querySelector('#film'),'le-mecene'],[document.querySelector('#cars'),'coenenvideo']];
   const tracks = new Set(['reel','le-mecene','bomma','vermeer','red-tape','sweden',...edits]);
   const buffers = new Map(), voices = new Map();
-  let context, master, enabled = false, frame, local, car = 0, cycle, hover;
+  let context, master, enabled = false, frame, local, hover, hoverHolder, hoverTimer;
   let mix = new Map();
   let muted = false;
   try { muted = sessionStorage.getItem('portfolio-muted') === '1' } catch {}
@@ -116,14 +116,17 @@
   // Keep the current mix until every requested replacement has decoded. A newer
   // request invalidates an older load, including during rapid scroll or jumps.
   const fadeSeconds = 2.4;
+  const carFadeSeconds = 4;
+  const carVolume = .42;
   const scrollSeconds = 1;
   const overlap = .32; // Blend through the middle 64% of the viewport.
   function valueAt(voice, now) {
     const t = Math.max(0,Math.min(1,(now-voice.when)/voice.duration));
+    if (voice.gentle) return voice.from+(voice.to-voice.from)*t*t*(3-2*t);
     const power = voice.linear ? t : Math.sin(t*Math.PI/2)**2;
     return Math.sqrt((1-power)*voice.from**2+power*voice.to**2);
   }
-  function ramp(voice, volume, seconds, linear=false) {
+  function ramp(voice, volume, seconds, linear=false, gentle=false) {
     const now = context.currentTime, from = valueAt(voice,now);
     clearTimeout(voice.cleanup);
     voice.level.gain.cancelScheduledValues(now);
@@ -134,19 +137,20 @@
     for (let i=1;i<=steps;i++) {
       const t = i/steps;
       const power = linear ? t : Math.sin(t*Math.PI/2)**2;
-      const gain = Math.sqrt((1-power)*from**2+power*volume**2);
+      const gain = gentle ? from+(volume-from)*t*t*(3-2*t) : Math.sqrt((1-power)*from**2+power*volume**2);
       voice.level.gain.linearRampToValueAtTime(gain,now+seconds*t);
     }
-    Object.assign(voice,{from,to:volume,when:now,duration:seconds,linear});
+    Object.assign(voice,{from,to:volume,when:now,duration:seconds,linear,gentle});
   }
-  function retire(id, seconds = fadeSeconds) {
+  function retire(id, seconds = fadeSeconds, gentle=false) {
     const voice = voices.get(id);
     if (!voice || (voice.to === 0 && voice.cleanup && seconds >= voice.duration)) return;
-    ramp(voice,0,seconds);
+    ramp(voice,0,seconds,false,gentle);
     voice.cleanup = setTimeout(() => {
       if (voices.get(id) !== voice || voice.to !== 0) return;
       voice.source.stop();
       voice.source.disconnect();
+      voice.trim.disconnect();
       voice.level.disconnect();
       voices.delete(id);
     },seconds*1000+40);
@@ -201,21 +205,33 @@
     }
     const commit = decoded => {
       if (mix !== next) return;
-      // Only a switch between two car edits needs a short handoff. Entering
-      // the chapter from the quiet opening gets the full equal-power fade.
       const swappingEdits = edits.some(id => next.has(id)) &&
         edits.some(id => !next.has(id) && voices.get(id)?.to > 0);
-      const seconds = quick || swappingEdits ? .09 : continuous ? scrollSeconds : fadeSeconds;
+      const carHandoff = edits.some(id => next.has(id) || voices.has(id));
+      const gentle = carHandoff && !continuous;
+      const seconds = quick ? .09 : continuous ? scrollSeconds : carHandoff ? carFadeSeconds : fadeSeconds;
+      if (swappingEdits && !quick) {
+        // Finish the old edit before introducing another soundtrack. A rapid
+        // return invalidates this pending handoff just like an in-flight load.
+        for (const id of voices.keys()) retire(id,.16,true);
+        setTimeout(() => {
+          if (mix !== next) return;
+          [...next].forEach(([id,volume],i) => {
+            if (decoded[i]) ramp(start(id,decoded[i]),volume,.45,false,true);
+          });
+        },180);
+        return;
+      }
       // Only carry the strongest outgoing cue through a full handoff. A
       // previous fade can still be active when the visitor changes direction.
       const outgoing = [...voices].filter(([id]) => !next.has(id));
       const now = context.currentTime;
       outgoing.sort((a,b) => valueAt(b[1],now)-valueAt(a[1],now));
-      outgoing.forEach(([id],i) => retire(id,i ? .09 : seconds));
+      outgoing.forEach(([id],i) => retire(id,i ? .09 : seconds,gentle));
       [...next].forEach(([id,volume],i) => {
         const buffer = decoded[i];
-        if (buffer) ramp(start(id,buffer),volume,seconds,continuous);
-        else retire(id,seconds);
+        if (buffer) ramp(start(id,buffer),volume,seconds,continuous,gentle);
+        else retire(id,seconds,gentle);
       });
     };
     if (!pending.length) commit([]);
@@ -225,6 +241,14 @@
   let lastY = scrollY, lastTime = performance.now(), settling;
   function onScroll() {
     const now = performance.now();
+    clearTimeout(hoverTimer);
+    if (hoverHolder) {
+      const box = hoverHolder.getBoundingClientRect();
+      if (hover == null || pointerX < box.left || pointerX > box.right || pointerY < box.top || pointerY > box.bottom) {
+        hoverHolder = null;
+        hover = null;
+      }
+    }
     const elapsed = Math.max(12,Math.min(90,now-lastTime));
     const speed = Math.abs(scrollY-lastY)*1000/(innerHeight*elapsed);
     lastY = scrollY;
@@ -242,6 +266,11 @@
     frame = null;
     const modal = document.querySelector('dialog[open]');
     const scene = modal?.querySelector('.scene[data-project]');
+    if (hoverHolder && (!hoverHolder.isConnected || (modal ? !modal.contains(hoverHolder) : hoverHolder.closest('dialog')))) {
+      clearTimeout(hoverTimer);
+      hoverHolder = null;
+      hover = null;
+    }
     const manual = [...document.querySelectorAll('video')].some(video => !video.paused && !video.ended && !video.muted);
     const blocked = (modal && !scene) || (reel && !reel.hidden) || score?.querySelector('iframe[src]') || manual;
     const parent = scene ? modal : document.body;
@@ -254,8 +283,8 @@
     if (!document.hidden && !blocked && !button.hidden) {
       if (scene) {
         let id = scene.dataset.project;
-        if (id === 'coenenvideo') { cars = true; id = edits[hover ?? car] }
-        if (tracks.has(id)) next.set(id,1);
+        if (id === 'coenenvideo') { cars = true; id = edits[hover ?? 0] }
+        if (tracks.has(id)) next.set(id,edits.includes(id) ? carVolume : 1);
       }
       else {
         const center = innerHeight/2, half = innerHeight*overlap;
@@ -273,23 +302,21 @@
           const weight = Math.min(fade(center-begin,i),1-fade(center-end,i+1));
           if (weight < .002) return;
           let id = name === 'archive' ? archive.dataset.selection : name;
-          if (id === 'coenenvideo') { cars = true; id = edits[hover ?? car] }
+          if (id === 'coenenvideo') { cars = true; id = edits[hover ?? 0] }
           const quiet = id === 'quiet-bomma';
           if (quiet) id = 'bomma';
           if (tracks.has(id)) {
-            const volume = Math.sin(weight*Math.PI/2)*(quiet ? .12 : 1);
+            const volume = Math.sin(weight*Math.PI/2)*(quiet ? .12 : edits.includes(id) ? carVolume : 1);
             next.set(id,Math.hypot(next.get(id) || 0,volume));
           }
         });
       }
     }
     indicate(next);
-    if (!cars || hover != null || !enabled) {
-      clearTimeout(cycle);
-      cycle = null;
-      if (!cars) car = 0;
-    } else if (!cycle) {
-      cycle = setTimeout(() => { cycle = null; car = (car+1)%edits.length; update() },8000);
+    if (!cars) {
+      clearTimeout(hoverTimer);
+      hover = null;
+      hoverHolder = null;
     }
     apply(enabled ? next : new Map(),Boolean(blocked || document.hidden || !enabled));
   }
@@ -322,12 +349,34 @@
     setSound(true);
   });
 
-  carClips.forEach((video,index) => {
-    const holder = video.parentElement;
-    holder.addEventListener('pointerenter',e => {
-      if (e.pointerType === 'mouse') { hover = index; schedule() }
-    });
-    holder.addEventListener('pointerleave',()=>{ hover = null; schedule() });
+  // Pointer entry can be caused by scrolling beneath a parked mouse. Only
+  // actual mouse movement arms a dwell, including dynamically mounted dialogs.
+  let pointerX, pointerY;
+  document.addEventListener('pointermove',event => {
+    if (event.pointerType !== 'mouse' || (event.clientX === pointerX && event.clientY === pointerY)) return;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    const holder = event.target.closest('.car-work a,#cars .poster,dialog .edits figure');
+    const video = holder?.querySelector('video');
+    const id = video?.getAttribute('src')?.match(/(?:^|\/)edits\/(audi|aston|ford)\.mp4$/)?.[1];
+    const candidate = id ? holder : null;
+    if (candidate === hoverHolder) return;
+    clearTimeout(hoverTimer);
+    hoverHolder = candidate;
+    hover = null;
+    schedule();
+    if (candidate) hoverTimer = setTimeout(() => {
+      if (candidate !== hoverHolder || !candidate.isConnected) return;
+      hover = edits.indexOf(id);
+      schedule();
+    },400);
+  });
+  document.addEventListener('pointerleave',event => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(hoverTimer);
+    hoverHolder = null;
+    hover = null;
+    schedule();
   });
   // Rejoin a preview's timeline when a silent autoplay video starts or wraps.
   for (const [id,video] of Object.entries(syncVideo)) {
@@ -339,7 +388,7 @@
       const delta = Math.abs((context.currentTime-voice.origin)%buffer.duration-video.currentTime);
       if (Math.min(delta,Math.abs(delta-buffer.duration)) < .22) return;
       // Align the clip upstream of its chapter gain. A late video start must
-      // never rush an in-progress 2.4 second fade to full volume.
+      // never rush an in-progress chapter fade to full volume.
       const {source,trim} = voice;
       const now = context.currentTime;
       const from = trim.gain.value;

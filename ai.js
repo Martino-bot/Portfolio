@@ -46,6 +46,10 @@ for (const clip of clips) {
   trigger.setAttribute('aria-haspopup','dialog');
   trigger.onclick = () => showClip(clip);
 }
+for (const image of document.querySelectorAll('.stills img, .bench-strip img, .drawing img, .on-set img')) {
+  const size = image.closest('.stills') ? '(max-width:760px) 33vw, 20vw' : '(max-width:760px) 100vw, 50vw';
+  window.galleryImage?.(image,size,image.closest('a'));
+}
 const still = document.querySelector('#photo');
 for (const link of document.querySelectorAll('.stills a, .bench-strip a, .aircraft')) {
   link.addEventListener('click', event => {
@@ -74,6 +78,7 @@ const bench = ['media/ai/dial-bench.webp', 'The breadboard and test equipment on
 dial.onclick = () => {
   const showBench = dialImage.getAttribute('src') === render[0];
   [dialImage.src, dialImage.alt, dialCaption.textContent, dial.textContent] = showBench ? bench : render;
+  window.galleryImage?.(dialImage,'(max-width:760px) 100vw, 50vw');
 };
 const demo = document.querySelector('.hub-demo');
 const swap = demo.querySelector('[data-swap]');
@@ -122,9 +127,9 @@ async function plane(scene, side) {
   const img = new Image();
   img.className = 'plane-' + side;
   img.alt = '';
-  if (scene.dataset.depth.startsWith('media/layers/')) {
+  if (scene.dataset.depth.startsWith('media/layers/') || scene.dataset.depth==='media/ai/laurent') {
     const project = scene.dataset.depth.split('/').pop();
-    img.sizes = '100vw';
+    img.sizes = project==='laurent' ? '(max-width:760px) 131vw, 109vw' : '100vw';
     img.srcset = [1280,1920,2560,3840].map(w =>
       `media/uhd/${project}-${side}-${w}.webp ${w}w`).join(', ');
   }

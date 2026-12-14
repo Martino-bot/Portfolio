@@ -44,6 +44,27 @@ let heroVisible = true, heroFrame, heroTime = 0, heroPrevious = 0;
 let pointerX = 0, pointerY = 0, heroX = 0, heroY = 0;
 
 async function loadBackground() {
+  if (document.documentElement.dataset.theme === 'light') {
+    if (!atmosphere.querySelector('.sweden')) {
+      const forest = document.createElement('div');
+      forest.className = 'sweden';
+      forest.setAttribute('aria-hidden','true');
+      const frame = document.createElement('div');
+      for (const part of ['far','pine','near']) {
+        const image = new Image();
+        image.className = part;
+        image.alt = '';
+        image.sizes = '(max-width:760px) calc(110vw + 290px), 106vw';
+        image.srcset = [1024,1920,2560,3840].map(w => 'media/optimized/zweden-' + w + '.webp ' + w + 'w').join(', ');
+        image.src = 'media/optimized/zweden-1920.webp';
+        frame.append(image);
+      }
+      forest.append(frame);
+      atmosphere.append(forest);
+    }
+    resumeHero();
+    return;
+  }
   const host = atmosphere;
   if (reduceMotion || host.dataset.layerLoad) return;
   host.dataset.layerLoad = 'pending';
@@ -77,6 +98,7 @@ async function loadBackground() {
     host.dataset.layerLoad = 'failed';
   }
 }
+window.addEventListener('portfolio-themechange', () => { loadBackground(); resumeHero(); });
 loadBackground();
 function moveHero(now) {
   if (reduceMotion || !heroVisible || document.hidden || dialog.open) return;
@@ -93,7 +115,7 @@ function moveHero(now) {
 }
 function resumeHero() {
   cancelAnimationFrame(heroFrame);
-  if (atmosphere.dataset.layerLoad !== 'ready') return;
+  if (document.documentElement.dataset.theme !== 'light' && atmosphere.dataset.layerLoad !== 'ready') return;
   heroPrevious=performance.now();
   heroFrame=requestAnimationFrame(moveHero);
 }
@@ -569,6 +591,7 @@ function addProcess({id, process}) {
   const frame = document.createElement('div');
   const photo = new Image();
   Object.assign(photo, {src:process.image, alt:process.alt, loading:'lazy'});
+  window.galleryImage?.(photo,'(max-width:700px) 100vw, 50vw');
   frame.append(photo);
   figure.append(frame, add('figcaption', process.caption));
   const copy = document.createElement('div');
@@ -833,7 +856,15 @@ async function openProject(id, ids, fromHistory = false) {
     } else if (id !== 'le-mecene' && item.youtube.length) addVideos(item);
     if (id === 'chargelink') addModel(item);
     if (item.process) addProcess(item);
-    item.photos.forEach((src,i) => add('img','',{src, alt:item.photoAlts?.[i] || item.title + ', still ' + (i+1), loading:'lazy'}));
+    item.photos.forEach((src,i) => {
+      const photo=add('img','',{src,alt:item.photoAlts?.[i] || item.title + ', still ' + (i+1),loading:'lazy'});
+      const still={'media/uhd/driver-1920.webp':'driver','media/features/bomma-hands.webp':'hands',
+        'media/features/vermeer-pearl-source.webp':'vermeer-pearl','media/features/vermeer-milkmaid-source.webp':'vermeer-milkmaid'}[src];
+      if (still) {
+        photo.sizes='100vw';
+        photo.srcset=[1280,1920,2560,3840].map(w=>'media/uhd/'+still+'-'+w+'.webp '+w+'w').join(', ');
+      } else window.galleryImage?.(photo,'100vw');
+    });
     if (item.recognition) add('p', item.recognition);
   }
   forward.hidden = ids.length < 2;

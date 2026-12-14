@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI &amp; tech | Martijn Coenen</title>
+  <meta name="description" content="From two AI close-ups in Le Mécène to ChargeLink, the battery monitor I helped build for film crews. Hardware, Home Assistant automations and local AI by Martijn Coenen.">
+  <meta property="og:image" content="https://martijncoenen.be/media/ai/laurent.webp">
+  <link rel="icon" href="mark.svg">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&amp;display=swap">
+  <link rel="stylesheet" href="about.css">
+  <link rel="stylesheet" href="ai.css">
+  <link rel="stylesheet" href="sound.css">
+  <script defer src="ai.js"></script>
+  <script defer src="sound.js"></script>
+</head>
+<body>
+  <a class="skip" href="#film">Skip to the film</a>
+  <header class="site-header">
+    <a class="home" href="index.html" aria-label="Martijn Coenen, home"><img src="mark.svg" alt="" width="36" height="28"><span>Martijn Coenen</span></a>
+    <nav aria-label="Main">
+      <a href="index.html#top">Work</a>
+      <details class="project-index">
+        <summary aria-current="page">AI &amp; tech</summary>
+        <div class="chapters" role="group" aria-label="Projects on this page">
+          <a href="#film">Le Mécène</a>
+          <a href="#cars">Coenenvideo</a>
+          <a href="#chargelink">ChargeLink</a>
+          <a href="#knob">The Knob</a>
+          <a href="#uav">UAV</a>
+          <a href="#home-assistant">Home Assistant</a>
+          <a href="#workspace">Workspace setup</a>
+          <a href="#agents">Subagents</a>
+          <a href="#ollama">Ollama</a>
+          <a href="#voice">Writing in Flemish</a>
+        </div>
+      </details>
+      <a href="about.html">About</a>
+      <a href="Martijn-Coenen-CV.pdf" target="_blank" rel="noopener">CV</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+  <main>
+    <section id="film" aria-labelledby="heading">
+      <div class="frame" data-depth="media/ai/laurent">
+        <video playsinline controls preload="none" poster="media/ai/laurent.webp" width="1600" height="900" aria-label="Le Mécène. Hands turn a rose, then Laurent holds it near his face. Insects and birds are audible. No dialogue.">
+          <source src="media/ai/rose-laurent.mp4" type="video/mp4">
+          <track kind="captions" src="media/ai/ambience.vtt" srclang="en" label="English">
+        </video>
+        <div class="slate">
+          <p><a href="index.html#le-mecene">Le Mécène</a> &nbsp; / &nbsp; Generative video</p>
+          <h1 id="heading">The rose.<br>Then Laurent.</h1>
+          <button type="button" class="watch" aria-label="Play both shots with sound, 16 seconds"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg>Play with sound <span>0:16</span></button>
+        </div>
+      </div>
+      <div class="caption"><p>The rose stands in for Clara. I wanted you to wince a little as Laurent handles the petals, as if Clara already belonged to him. I made both close-ups with AI from footage we’d shot, matching the light and the movement of his hand across the cut.</p></div>
+      <div class="stills" aria-label="Original stills from the lunch scene">
+        <a href="media/ai/102493.webp"><img src="media/ai/102493.webp" width="1440" height="810" alt="Clara and Victor across the lunch table from Laurent"></a>
+        <a href="media/ai/102502.webp"><img src="media/ai/102502.webp" width="1440" height="810" alt="The reverse angle on Laurent between Victor and Clara"></a>
+        <a href="media/ai/102499.webp"><img src="media/ai/102499.webp" width="1440" height="810" alt="Victor gestures, with the vase of roses beside him"></a>
+      </div>
+      <p class="fine">Original stills from the lunch scene</p>
+    </section>
+    <section id="cars" aria-labelledby="cars-title">
+      <div class="studio" data-depth="media/layers/coenenvideo">
+        <img class="studio-original" src="media/optimized/coenenvideo-1024.webp" width="1080" height="704" alt="A silver convertible in a dark studio" loading="lazy">
+        <div class="studio-title">
+          <a href="index.html#coenenvideo">Coenenvideo</a>
+          <h2 id="cars-title">More room to move.</h2>
+        </div>
+      </div>
+      <div class="feature-text">
+        <p>A good car photo doesn’t always leave much room for a vertical edit. Crop it for a phone and half the landscape disappears. I used generative fill to extend the photographs, then cut them together frame by frame.</p>
+        <p>On the Aston Martin edit, that extra space gives you a sense of how small the car is against the mountain.</p>
+      </div>
+      <div class="reels">
+        <figure><div class="poster"><video src="media/edits/audi.mp4" poster="media/edits/audi.webp" controls playsinline preload="none" width="630" height="1120" aria-label="Audi World EV Day edit"></video><button type="button" aria-label="Play Audi EV"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg></button></div><figcaption><a href="index.html#audi">Audi EV</a></figcaption></figure>
+        <figure><div class="poster"><video src="media/edits/aston.mp4" poster="media/edits/aston.webp" controls playsinline preload="none" width="630" height="1120" aria-label="Aston Martin stop-motion edit"></video><button type="button" aria-label="Play Aston Martin"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg></button></div><figcaption><a href="index.html#aston">Aston Martin</a></figcaption></figure>
+        <figure><div class="poster"><video src="media/edits/ford.mp4" poster="media/edits/ford.webp" controls playsinline preload="none" width="630" height="1120" aria-label="Ford Mustang stop-motion edit"></video><button type="button" aria-label="Play Ford Mustang"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg></button></div><figcaption><a href="index.html#ford">Ford Mustang</a></figcaption></figure>
+      </div>
+    </section>
+    <section id="chargelink" aria-labelledby="hub-title">
+      <div class="hub-lead">
+        <div class="hub-art" data-depth="media/layers/chargelink">
+          <img class="hub-original" src="media/chargelink2.webp" alt="The ChargeLink handheld screen between two wireless battery nodes" width="1600" height="900">
+        </div>
+        <div class="hub-name">
+          <p>Co-founder &amp; CTO</p>
+          <h2 id="hub-title">ChargeLink</h2>
+          <p>One screen for every battery on set.</p>
+        </div>
+      </div>
+      <div class="case-body">
+        <div class="case-opening">
+          <p>Halfway through a take, the director’s monitor went black. The battery that died was on a video transmitter in the corner of the studio.</p>
+          <p>When Jonas Vanoyenbrugge told me what had happened on his shoot, I knew exactly how easy it was to miss one. Between cameras, monitors and transmitters, a crew can have 10 to 20 batteries to check.</p>
+        </div>
+        <div class="case-pair">
+          <figure class="on-set"><img src="media/left-side-current.webp" width="480" height="640" alt="A ChargeLink node attached to a battery on a camera rig" loading="lazy"><figcaption>Testing a prototype on set</figcaption></figure>
+          <div class="case-text">
+            <h3>Which battery?<br>And where is it?</h3>
+            <p>Jonas designed the hardware. I wrote the software that connects it to the touchscreen and designed the interface. A small wireless node plugs into each battery and sends its voltage to the hub.</p>
+            <p>I wanted a camera assistant to see “Video transmitter” when the voltage dropped. You can name each battery after the piece of kit it powers. Now you know where to walk.</p>
+            <div class="hub-demo" data-state="low">
+              <div class="demo-header"><span>ChargeLink</span><span>Interface demo</span></div>
+              <div class="meter"><span>Camera A</span><span>15.1 V</span></div>
+              <div class="meter"><span>Director’s monitor</span><span>14.6 V</span></div>
+              <div class="meter transmitter"><span>Video transmitter</span><span aria-live="polite" id="reading">12.1 V · Low</span></div>
+              <button type="button" data-swap aria-controls="reading">Swap the battery</button>
+            </div>
+          </div>
+        </div>
+        <figure class="bench-strip">
+          <a href="media/ai/hub-bench.webp"><img src="media/ai/hub-bench.webp" width="1280" height="960" alt="The ChargeLink hub prototype standing on the workbench with its yellow antenna"></a>
+          <a href="media/ai/hub-layout.webp"><img src="media/ai/hub-layout.webp" width="474" height="818" alt="ChargeLink circuit board layout with the signal paths marked in red and blue"></a>
+          <a href="media/ai/hub-board.webp"><img src="media/ai/hub-board.webp" width="425" height="752" alt="A render of the blue ChargeLink circuit board"></a>
+          <figcaption>The hub on the bench, the circuit layout and the board render</figcaption>
+        </figure>
+        <div class="field-notes">
+          <h3>Out on set</h3>
+          <div><p>Our first hub was bulky. The crew on <em>Friesenjunkies</em> used it every day of the test anyway. We went on to test ChargeLink on <em>Florentina</em> and a Ketnet production.</p>
+          <p>We asked assistants to rename a battery, trigger a warning and restart the hub. Did it remember the name? How long before the battery showed up again?</p>
+          <p>We also pitched ChargeLink to media companies including VRT and Studio 100. We joined VRT Seeds &amp; Growth and Start it @KBC.</p>
+          <a class="model-link" href="index.html#chargelink">Explore the hub in 3D</a></div>
+        </div>
+      </div>
+    </section>
+    <section id="hardware" aria-labelledby="hardware-title">
+      <h2 id="hardware-title">On my workbench</h2>
+      <div class="builds">
+        <article id="knob">
+          <figure><div class="drawing knob"><img id="dial-image" src="media/ai/dial-render.webp" width="1280" height="1280" alt="The Knob product render, a low black dial with a circular display"><button type="button" data-dial aria-controls="dial-image">View early build</button></div><figcaption id="dial-caption" aria-live="polite">The Knob · Finished project · Product render</figcaption></figure>
+          <a class="model-link" href="index.html#knob">Explore The Knob</a>
+          <h3>Two computers.<br>One pair of headphones.</h3>
+          <p>I built The Knob for my own desk. I can hear both computers in the same headphones, turn the dial to adjust one and press it to pick the other. In HDMI mode the dial switches the monitor input.</p>
+          <p>The first version missed quick turns. I changed how the firmware counted them, put audio on both computers and spun the dial as fast as I could. That was the test I cared about.</p>
+          <details class="parts" id="knob-parts"><summary>Inside the bench build</summary><dl>
+            <dt>Controls</dt><dd>Push encoders and an ESP32-S3 controller</dd>
+            <dt>Audio</dt><dd>Two USB audio bridges and a shared headphone output</dd>
+            <dt>Video</dt><dd>UGREEN HDMI switch with relay control</dd>
+          </dl></details>
+        </article>
+        <article id="uav">
+          <figure><a class="drawing aircraft" href="media/ai/uav-v25.webp" aria-label="Enlarge the UAV render"><img id="wing-image" src="media/ai/uav-v25.webp" width="1024" height="1024" alt="The fixed-wing UAV with its internal structure visible in the Fusion model"><span>Enlarge</span></a><figcaption>UAV · Work in progress · Fusion v25</figcaption></figure>
+          <a class="model-link" href="index.html#uav">Explore the UAV</a>
+          <h3>What if I break<br>a wing?</h3>
+          <p>I planned to 3D print the whole aircraft. Then I started thinking about the first bad landing and how much I’d have to print all over again.</p>
+          <p>One AI agent researched materials while another checked the weight of the design. The wings are removable foam panels. I’m using lightweight filament for the 3D-printed body so I can replace a wing without printing the whole airframe again.</p>
+          <details class="parts" id="uav-parts"><summary>Provisional bill of materials</summary><dl>
+            <dt>Wings</dt><dd>Removable foam panels and carbon tubes</dd>
+            <dt>Body</dt><dd>Lightweight 3D-printing filament</dd>
+            <dt>Power</dt><dd>Tattu battery, AT4120 motor and EMAX servos</dd>
+            <dt>Computing</dt><dd>Raspberry Pi 5 and AI HAT</dd>
+            <dt>Imaging</dt><dd>RunCam and Arducam cameras</dd>
+            <dt>Sensing</dt><dd>Benewake distance sensor</dd>
+          </dl><small>Parts under consideration as the design evolves.</small></details>
+        </article>
+      </div>
+    </section>
+    <section id="language" aria-labelledby="language-title">
+      <h2 id="language-title">AI &amp; automation</h2>
+      <article id="home-assistant" class="feature-row">
+        <div><p class="fine">Home Assistant &amp; ElevenLabs</p><h3>A voice for the house</h3></div>
+        <div><p>I can type a message on my phone and have it spoken in French on a HomePod mini. ElevenLabs generates the voice. Home Assistant keeps the audio locally, so a favourite phrase can play again without another request.</p>
+        <p>Sometimes I’d rather say it myself. I added a microphone button that sends a recording to the speaker once, then discards it.</p>
+        <p>The heating uses the same voice. If the room is already warm and the heat pump keeps drawing unusually high power, the speaker asks me to check the auxiliary heater. The automation waits a few minutes first, so a brief spike doesn’t interrupt anyone.</p></div>
+      </article>
+      <article id="workspace" class="feature-row">
+        <div><p class="fine">Workspace setup · Codex</p><h3>Where did I leave off?</h3></div>
+        <div><p>I can spend a week on a film and come back to a half-built controller. I made a setup skill so I can open either project and see what works, what I decided and what to try next.</p>
+        <p>It reads the folder first, keeps the notes that are already there and adds only what’s missing. I keep one conversation per task and leave a short handover with the files I touched and the checks I ran.</p>
+        <p>This portfolio uses that setup. I used the Google Drive plugin to find the original ChargeLink pitches, my writing skill for the Flemish examples below and Playwright to check the page on different screen sizes.</p></div>
+      </article>
+      <article id="agents" class="feature-row">
+        <div><p class="fine">Subagents &amp; reusable skills</p><h3>Who checks the work?</h3></div>
+        <div><p>I turned my workflow into a skill I can take from one project to the next. A coordinator reads the brief, hands smaller jobs to specialist agents and checks their work together. I decide which changes to keep.</p>
+        <p>Take the Away button on my thermostat. A tap changes the mode. Holding it opens the temperature setting. One agent scoped the change, another updated the controls, and we tested both gestures at three screen sizes.</p></div>
+      </article>
+      <article class="feature-row" id="ollama">
+        <div><p class="fine">Ollama, Qwen &amp; AnythingLLM</p><h3>A local assistant in Discord</h3></div>
+        <div><p>I built a prototype that lets me ask questions about my own documents in Discord. AnythingLLM finds relevant passages and Qwen runs on my PC through Ollama.</p>
+        <p>I wanted to be able to walk away mid-conversation. If the agent proposes a file change, it needs my approval. Leave it unanswered and the request expires.</p></div>
+      </article>
+      <article class="example" id="voice">
+        <div><p class="fine">A writing skill for Belgian Dutch</p><h3>Would I actually send that?</h3><p>I gave the model examples of my own Flemish and a rule for when to ignore them. If I’m sending a cut to a client, it matters more that they know what changed than how often I say <em>ge</em>.</p><p>Try changing the recipient. The edit stays the same.</p></div>
+        <div class="sample"><p class="fine">I cut the intro. Who gets the new version?</p>
+          <div class="audience" role="group" aria-label="Choose who gets the edit"><button type="button" aria-pressed="true" data-copy="friend">Friend</button><button type="button" aria-pressed="false" data-copy="crew">Editor</button><button type="button" aria-pressed="false" data-copy="client">Client</button></div>
+          <p lang="nl-BE" class="quote" aria-live="polite">Heb de intro eruit gegooid. Kijkt ge eens of ge ’m mist?</p>
+          <small>Sample drafts in Flemish</small>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer class="end"><a href="index.html#work">All work</a><a href="index.html#contact">Contact Martijn</a></footer>
+  <dialog id="photo" aria-label="Full-size image"><button type="button" aria-label="Close image"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="m5 5 16 16M5 21 21 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><img alt=""></dialog>
+  <dialog id="player"><button type="button" aria-label="Close video"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="m5 5 16 16M5 21 21 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></dialog>
+</body>
+</html>

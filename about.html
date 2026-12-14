@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Martijn Coenen | Film &amp; social campaigns</title>
+  <meta name="description" content="I’m Martijn Coenen. I write, direct and edit films and social campaigns in Dutch, French and English.">
+  <link rel="icon" href="mark.svg">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&amp;display=swap">
+  <link rel="stylesheet" href="about.css">
+  <link rel="stylesheet" href="sound.css">
+  <script defer src="sound.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#about">Skip to about</a>
+  <header class="site-header">
+    <a class="home" href="index.html" aria-label="Martijn Coenen, home"><img src="mark.svg" alt="" width="36" height="28"></a>
+    <nav aria-label="Main">
+      <a href="index.html#top">Work</a>
+      <a href="ai.html">AI &amp; tech</a><a href="about.html" aria-current="page">About</a>
+      <a href="Martijn-Coenen-CV.pdf" target="_blank" rel="noopener">CV</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+  <main id="about">
+    <div class="landscape-stage">
+      <div class="forest">
+        <div class="forest-frame">
+          <img class="landscape-original" src="media/optimized/zweden-1024.webp"
+            srcset="media/optimized/zweden-1024.webp 1024w, media/optimized/zweden-1920.webp 1920w, media/optimized/zweden-2560.webp 2560w, media/optimized/zweden-3840.webp 3840w"
+            sizes="(max-width:760px) max(100vw, 138svh), max(100vw, 165svh)"
+            width="6000" height="3376" alt="Sunlight between the trees on my trip to Sweden" fetchpriority="high">
+        </div>
+      </div>
+      <h1><span>Martijn</span> <span>Coenen</span></h1>
+      <p>I write, direct and edit films and social campaigns in Dutch, French and English. When I’m pitching an idea, I like to bring a rough cut.</p>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const scene = document.querySelector('.landscape-stage');
+      const original = scene.querySelector('.landscape-original');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let frame;
+      const reset = () => {
+        cancelAnimationFrame(frame);
+        scene.style.setProperty('--x', '0px');
+        scene.style.setProperty('--y', '0px');
+      };
+      function layer(className) {
+        const image = original.cloneNode();
+        image.className = className;
+        image.alt = '';
+        image.setAttribute('aria-hidden', 'true');
+        original.parentElement.append(image);
+      }
+      function loadLayers() {
+        if (reduced.matches || scene.classList.contains('is-layered')) return;
+        layer('landscape-front');
+        layer('landscape-edge');
+        scene.classList.add('is-layered');
+        reset();
+        scene.addEventListener('pointermove', event => {
+          if (reduced.matches || event.pointerType !== 'mouse') return;
+          const bounds = scene.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - .5;
+          const y = (event.clientY - bounds.top) / bounds.height - .5;
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => {
+            scene.style.setProperty('--x', `${x * 16}px`);
+            scene.style.setProperty('--y', `${y * 10}px`);
+          });
+        });
+        scene.addEventListener('pointerleave', reset);
+      }
+      reduced.addEventListener('change', () => { reset(); loadLayers(); });
+      loadLayers();
+    })();
+  </script>
+</body>
+</html>

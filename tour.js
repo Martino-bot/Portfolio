@@ -45,22 +45,9 @@ let pointerX = 0, pointerY = 0, heroX = 0, heroY = 0;
 
 async function loadBackground() {
   if (document.documentElement.dataset.theme === 'light') {
-    if (!atmosphere.querySelector('.sweden')) {
-      const forest = document.createElement('div');
-      forest.className = 'sweden';
-      forest.setAttribute('aria-hidden','true');
-      const frame = document.createElement('div');
-      for (const part of ['far','pine','near']) {
-        const image = new Image();
-        image.className = part;
-        image.alt = '';
-        image.sizes = '(max-width:760px) calc(110vw + 290px), 106vw';
-        image.srcset = [1024,1920,2560,3840].map(w => 'media/optimized/zweden-' + w + '.webp ' + w + 'w').join(', ');
-        image.src = 'media/optimized/zweden-1920.webp';
-        frame.append(image);
-      }
-      forest.append(frame);
-      atmosphere.append(forest);
+    if (!document.querySelector('.landscape')) {
+      const template = document.querySelector('#scenery');
+      template.after(template.content.cloneNode(true));
     }
     resumeHero();
     return;
@@ -115,7 +102,7 @@ function moveHero(now) {
 }
 function resumeHero() {
   cancelAnimationFrame(heroFrame);
-  if (document.documentElement.dataset.theme !== 'light' && atmosphere.dataset.layerLoad !== 'ready') return;
+  if (document.documentElement.dataset.theme === 'light' || atmosphere.dataset.layerLoad !== 'ready') return;
   heroPrevious=performance.now();
   heroFrame=requestAnimationFrame(moveHero);
 }
@@ -977,3 +964,45 @@ function openInitialProject() {
 }
 document.addEventListener('localfilmsready',openInitialProject);
 openInitialProject();
+
+/* The plate stays registered to the page. Only the original foreground stills
+   travel against it. Stop scheduling frames as soon as motion settles. */
+(() => {
+  const opening = document.querySelector('.opening');
+  let frame = 0, x = 0, y = 0, aimX = 0, aimY = 0;
+  function paint() {
+    frame = 0;
+    const landscape = opening.querySelector('.landscape');
+    if (!landscape || landscape.offsetWidth === 0 || document.hidden || dialog.open) return;
+    if (reduceMotion) {
+      landscape.querySelectorAll('.plane').forEach(el => el.style.removeProperty('transform'));
+      return;
+    }
+    const box = landscape.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) return;
+    x += (aimX-x)*.12;
+    y += (aimY-y)*.12;
+    const unit = box.width/724;
+    for (const plane of landscape.querySelectorAll('.plane')) {
+      const travel = (box.top+plane.offsetTop + plane.offsetHeight/2 - innerHeight/2) / ((innerHeight+plane.offsetHeight)/2);
+      if (Math.abs(travel)>1.1) continue;
+      const scale = plane.classList.contains('couple') ? .33 : 1;
+      const dx = x * unit * 4 * scale;
+      const dy = (y*2 - travel*8) * unit * scale;
+      plane.style.transform = 'translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0)';
+    }
+    if (Math.abs(x-aimX)+Math.abs(y-aimY)>.004) schedule();
+  }
+  function schedule() { if (!frame) frame=requestAnimationFrame(paint) }
+  opening.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || reduceMotion || document.documentElement.dataset.theme !== 'light') return;
+    aimX = e.clientX/innerWidth*2-1;
+    aimY = e.clientY/innerHeight*2-1;
+    schedule();
+  });
+  opening.addEventListener('pointerleave', () => { aimX=aimY=0; schedule() });
+  for (const name of ['scroll','resize','portfolio-themechange','pageshow']) addEventListener(name,schedule,{passive:true});
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',schedule);
+  dialog.addEventListener('close',schedule);
+  schedule();
+})();

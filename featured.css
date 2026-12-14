@@ -54,10 +54,10 @@
   .film-actions { column-gap:14px; font-size:15px }
   .film-actions a.play-film { gap:7px; padding:12px 14px }
 }
-.film-feature__pictures { position:relative; padding-bottom:clamp(40px,7vw,120px) }
+.film-feature__pictures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(10px,1vw,20px) }
 .film-feature__image { display:block; position:relative; overflow:hidden; background:var(--mist); aspect-ratio:16/9 }
 .film-feature__image > img { display:block; width:100%; height:100%; object-fit:cover }
-.film-feature__detail { position:absolute; right:0; bottom:0; width:42%; height:auto; aspect-ratio:520/263; object-fit:cover; border:6px solid var(--paper) }
+.film-feature__detail { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain }
 .film-feature__tableaux { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); align-items:start }
 .film-feature__tableaux .film-feature__image { aspect-ratio:2048/1080 }
 .edits { display:flex; flex-wrap:wrap; justify-content:center; gap:30px 2vw; padding:0 var(--gutter) 32px }
@@ -157,7 +157,7 @@
   .film-feature__layout { grid-template-columns:minmax(0,1fr); gap:32px }
   .film-feature__tableaux { grid-template-columns:minmax(0,1fr); gap:28px }
   .film-feature__tableaux figure:nth-child(n) { grid-column:1; grid-row:auto; margin:0; box-shadow:none }
-  .film-feature__detail { width:46%; border-width:4px }
+  .film-feature__pictures { grid-template-columns:1fr }
   #featured-films #campaign { display:flex; flex-direction:column; align-items:stretch; gap:16px }
   #campaign .campaign-copy p { margin-block:0 24px }
   #campaign .results { margin-bottom:8px; gap:12px }

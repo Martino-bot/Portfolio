@@ -10,7 +10,18 @@ body > header .theme-toggle {
 }
 .theme-toggle:focus-visible { outline:2px solid currentColor; outline-offset:1px }
 @media(hover:hover) { body > header .theme-toggle:hover { background:color-mix(in srgb,currentColor 12%,transparent) } }
-[data-theme=light] .theme-toggle .sun, [data-theme=dark] .theme-toggle .moon { display:none }
+body > header .theme-toggle { position:relative }
+.theme-toggle[aria-pressed=true] svg { fill:currentColor }
+.theme-toggle::after {
+  content:attr(title); position:absolute; right:0; top:100%; pointer-events:none; visibility:hidden;
+  color:var(--paper); background:var(--ink); padding:7px 12px; border-radius:20px; font-size:14px; white-space:nowrap; text-shadow:none;
+}
+@media(pointer:fine) { .theme-toggle:focus-visible::after { visibility:visible } }
+@media(hover:hover) { .theme-toggle:hover::after { visibility:visible } }
+@media(prefers-reduced-motion:no-preference) {
+  .theme-toggle svg { transition:transform .35s ease }
+  .theme-toggle:is(:focus-visible,:hover) svg { transform:rotate(12deg) scale(1.13) }
+}
 [data-theme=light] #sound-switch { background:#f7f7f3f5; color:#171916; border-color:#17191644 }
 [data-theme=light] #sound-switch[aria-pressed=true] { background:#171916; color:#fff }
 [data-theme=light] #sound-switch:focus-visible { outline-color:var(--ink) }

@@ -1,20 +1,3 @@
-// Only the background changes. The selected work and the project cameras stay put.
-const backdropButton = document.querySelector('#background-toggle');
-const backdropKey = 'portfolio-expanded-backgrounds';
-function selectBackdrop(enabled) {
-  document.documentElement.dataset.background = enabled ? 'ai' : 'original';
-  backdropButton.setAttribute('aria-pressed',String(enabled));
-  backdropButton.title = enabled ? 'Use original backgrounds' : 'Turn on AI backgrounds';
-}
-try { selectBackdrop(localStorage.getItem(backdropKey)==='on') } catch { selectBackdrop(false) }
-backdropButton.addEventListener('click', event => {
-  event.stopPropagation();
-  const enabled = backdropButton.getAttribute('aria-pressed') !== 'true';
-  selectBackdrop(enabled);
-  try { localStorage.setItem(backdropKey,enabled ? 'on' : 'off') } catch {}
-  window.dispatchEvent(new Event('backgroundchange'));
-});
-
 const find = id => projects.find(project => project.id === id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // Read the preference once per change, outside animation frames.

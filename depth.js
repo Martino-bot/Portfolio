@@ -118,7 +118,7 @@ function createProjectScene() {
       return texture;
     });
     const limit = Math.min(4096,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
-    let ratio, layered, framed, archiveFrame, feature;
+    let ratio, layered, framed, archiveFrame;
     return {
       release() {
         textures.forEach((texture,i) => {
@@ -133,7 +133,7 @@ function createProjectScene() {
         layered = Boolean(front);
         framed = registered;
         archiveFrame = archive;
-        feature = host.closest('#featured-films');
+        gl.uniform1i(fullBleed,archiveFrame ? 1 : 0);
         const cuts = {'bomma':[0,1,1],'vermeer':[0,0,1],
           'racing-tracks':[0,0,1],'fighting-stereotypes':[0,1,0],
           'het-journaal':[0,0,1],
@@ -167,10 +167,7 @@ function createProjectScene() {
         gl.uniform1f(arrival,progress);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.enable(gl.BLEND);
-        // Extended plates are painted behind the existing subject and camera.
-        const expanded = feature && document.documentElement.dataset.background === 'ai';
-        gl.uniform1i(fullBleed,archiveFrame || expanded ? 1 : 0);
-        if (framed && layered && !expanded) {
+        if (framed && layered) {
           gl.uniform1i(plane,3);
           gl.drawArrays(gl.TRIANGLES,0,96*64*6);
         }
@@ -406,7 +403,6 @@ function createProjectScene() {
       observer.observe(scene);
       controller.signal.addEventListener('abort', () => observer.disconnect());
       document.addEventListener('visibilitychange',resume,options);
-      if (inline && !archiveScene) window.addEventListener('backgroundchange',resume,options);
       if (inline) dialog.addEventListener('close',resume,options);
       canvas.addEventListener('webglcontextlost', e => {
         e.preventDefault();

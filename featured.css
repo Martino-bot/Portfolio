@@ -174,3 +174,16 @@
 
 /* Layer geometry is supplied by the same camera as the WebGL scene. */
 #featured-films .home-scene[data-project] .scene-fallback > img,#preview .home-scene .scene-fallback > img,.scene[data-project] .scene-fallback > img { position:absolute; inset:auto; margin:0; max-width:none; max-height:none; object-fit:fill; object-position:center; mask-image:none; translate:none; opacity:1; visibility:visible; transition:none; pointer-events:none; z-index:auto; background:transparent }
+
+/* The Audi, wheels and road are a single original frame, at the same camera coordinates. */
+#featured-films #campaign .home-scene > img {
+  width:64%; height:auto; left:40.6%; top:53%; translate:0 -50%;
+  mask-image:linear-gradient(to right,transparent,black 25%),
+    linear-gradient(transparent 10%,black 30% 70%,transparent 90%);
+  mask-composite:intersect;
+}
+@media (max-width:700px) {
+  #featured-films #campaign .home-scene > img {
+    width:120%; left:-10%; top:41%; mask-image:linear-gradient(transparent 8%,black 26% 76%,transparent 96%);
+  }
+}

@@ -1,6 +1,6 @@
 /* One opt-in switch for the ambient mix. Native players own their own audio. */
 #sound-switch {
-  position:fixed; z-index:12; bottom:calc(16px + env(safe-area-inset-bottom)); right:clamp(14px,2.1vw,36px);
+  position:fixed; z-index:12; bottom:calc(20px + env(safe-area-inset-bottom)); right:clamp(20px,2.1vw,36px);
   display:grid; place-items:center; width:46px; height:46px; padding:0; cursor:pointer;
   background:#101010eb; color:#fff; border:1px solid #ffffff50; border-radius:50%;
   box-shadow:0 2px 12px #0003; touch-action:manipulation; text-decoration:none;
@@ -12,4 +12,9 @@
 #sound-switch:active { transform:scale(.94) }
 #sound-switch:focus-visible { outline:2px solid white; outline-offset:4px }
 #sound-switch svg { width:21px; height:21px; pointer-events:none }
+#sound-switch > span {
+  position:absolute; inset:-1px; border:1px solid currentColor; border-radius:50%;
+  opacity:0; pointer-events:none;
+}
+#sound-switch[aria-pressed=true] > span { display:none }
 @media(prefers-reduced-motion:reduce) { #sound-switch { transition:none; transform:none } }

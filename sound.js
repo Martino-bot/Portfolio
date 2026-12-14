@@ -12,6 +12,7 @@
     <path class="off" d="m16 10 5 5m0-5-5 5"/>
     <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5a9.5 9.5 0 0 1 0 14"/>
   </svg>`;
+  const rings = [0,1].map(() => button.appendChild(document.createElement('span')));
   document.body.append(button);
 
   const home = document.querySelector('#featured-films');
@@ -41,6 +42,60 @@
     button.title = enabled ? 'Mute portfolio sound' : 'Turn on portfolio sound';
   }
   label();
+  // Measured accents in milliseconds from checks/sound_markers.py. A silent
+  // visit never needs to download a soundtrack or open an AudioContext.
+  const accents = {
+    'aston':[16533,[84,1324,2084,3064,3764,4744,5804,6644,7684,8724,9584,10384,11904,12624,13344,14604]],
+    'audi':[12467,[104,1184,2704,3804,4704,5604,6684,7524,8884,10244,11024,11804]],
+    'bomma':[22000,[184,1024,2184,3084,3804,5104,6004,6944,8224,9124,9864,10624,11544,12444,13464,14224,15584,16344,17264,18284,19244,20804,21884]],
+    'ford':[12167,[84,804,1624,2564,3404,4644,5604,6324,7044,7984,9404,10344]],
+    'le-mecene':[14320,[184,1304,2684,3484,4564,5384,6204,6924,7824,9144,9864,10804,12224,13024,14204]],
+    'red-tape':[9840,[144,1444,2364,3204,4104,5464,6424,7124,7884,8824,9624]],
+    'reel':[19600,[464,1304,2864,3784,4484,5844,6604,9984,10924,11704,12444,13444,14284,15364,16564,17644,19304]],
+    'sweden':[22000,[584,1764,2904,3604,4844,6084,7284,8064,9104,10344,11584,12704,13904,14704,15844,17084,18704,19404,20104,21344]],
+    'vermeer':[27000,[104,1064,1804,4484,6244,6944,7704,11644,12724,14104,15084,16164,18344,19184,20524,21664,24804,26844]],
+  };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  reduced.addEventListener('change',schedule);
+  let cue, beatTimer, cueStart, lastBeat = -Infinity, pulses = [];
+  function pulse() {
+    if (!cue || enabled || button.hidden || document.hidden || reduced.matches) return;
+    const now = performance.now();
+    // A loop's last and first accents can be closer than the ones inside it.
+    if (now-lastBeat >= 620) {
+      lastBeat = now;
+      pulses = [button.animate([
+        {scale:'1'}, {scale:'1.115',offset:.19}, {scale:'.985',offset:.6}, {scale:'1'}
+      ],{duration:420,easing:'ease-out'})];
+      rings.forEach((ring,i) => pulses.push(ring.animate([
+        {transform:'scale(1)',opacity:.78-i*.23}, {transform:'scale('+(1.80-i*.2)+')',opacity:0}
+      ],{duration:790,delay:i*118,easing:'cubic-bezier(.16,.55,.42,1)'})));
+    }
+    queueBeat();
+  }
+  function queueBeat() {
+    const [duration,beats] = accents[cue];
+    const video = syncVideo[cue];
+    const phase = (video && !video.paused ? video.currentTime*1000 : performance.now()-cueStart) % duration;
+    const next = beats.find(t => t > phase+35) ?? duration+beats[0];
+    beatTimer = setTimeout(pulse,next-phase);
+  }
+  function indicate(next) {
+    let id, strength = 0;
+    if (!enabled && !document.hidden && !button.hidden && !reduced.matches) {
+      for (const [track,weight] of next) {
+        if (weight > strength) { id = track; strength = weight }
+      }
+    }
+    if (id === cue) return;
+    clearTimeout(beatTimer);
+    pulses.forEach(animation => animation.cancel());
+    pulses = [];
+    cue = id;
+    if (!cue) return;
+    cueStart = performance.now();
+    queueBeat();
+  }
   async function bytes(id) {
     if (location.protocol === 'file:') {
       local ??= new Promise((resolve,reject) => {
@@ -184,7 +239,7 @@
     if (settling && enabled && !document.hidden && !blocked && !scene) return;
     const next = new Map();
     let cars = false;
-    if (enabled && !document.hidden && !blocked) {
+    if (!document.hidden && !blocked && !button.hidden) {
       if (scene) {
         let id = scene.dataset.project;
         if (id === 'coenenvideo') { cars = true; id = edits[hover ?? car] }
@@ -216,14 +271,15 @@
         });
       }
     }
-    if (!cars || hover != null) {
+    indicate(next);
+    if (!cars || hover != null || !enabled) {
       clearTimeout(cycle);
       cycle = null;
       if (!cars) car = 0;
     } else if (!cycle) {
       cycle = setTimeout(() => { cycle = null; car = (car+1)%edits.length; update() },8000);
     }
-    apply(next,Boolean(blocked || document.hidden || !enabled));
+    apply(enabled ? next : new Map(),Boolean(blocked || document.hidden || !enabled));
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
@@ -326,9 +382,9 @@
   if (reel) changes.observe(reel,{attributes:true,attributeFilter:['hidden']});
   document.addEventListener('visibilitychange',() => {
     if (document.hidden) { update(); context?.suspend() }
-    else if (enabled) { resume(); update() }
+    else { if (enabled) resume(); update() }
   });
-  addEventListener('pagehide',()=>{ apply(new Map(),true); context?.suspend() });
-  addEventListener('pageshow',()=>{ if (enabled) { resume(); update() } });
+  addEventListener('pagehide',()=>{ indicate(new Map()); apply(new Map(),true); context?.suspend() });
+  addEventListener('pageshow',()=>{ if (enabled) resume(); update() });
   update();
 })();

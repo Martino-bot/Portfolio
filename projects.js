@@ -46,7 +46,8 @@ const projects = [
     "year": 2024,
     "category": "Film",
     "role": "Filming / Family documentary",
-    "story": "I filmed my grandparents for a school assignment towards the end of my grandfather’s life. I didn’t want the hardest days to be all we remembered. So I kept filming little things I’d seen all my life, like the way my grandmother rested her head in her hand. Now my whole family gets to keep those moments.",
+    "story": "My grandfather asks if he can come with us. I tell him he has to stay. “Why not?”\n\nWhen I hear him ask, I still feel how helpless I was that day.\n\nI filmed my grandparents in the last weeks of my grandfather’s life. I wanted to remember the way my grandmother talked about him on the phone and how they held hands. What started as a school assignment became something my whole family gets to keep.",
+    "recognition": "Full marks with congratulations from LUCA School of Arts.",
     "image": "media/bompa.jpg",
     "youtube": [
       "DcHu2ZEFdmg"

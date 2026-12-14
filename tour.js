@@ -834,6 +834,7 @@ async function openProject(id, ids, fromHistory = false) {
     if (id === 'chargelink') addModel(item);
     if (item.process) addProcess(item);
     item.photos.forEach((src,i) => add('img','',{src, alt:item.photoAlts?.[i] || item.title + ', still ' + (i+1), loading:'lazy'}));
+    if (item.recognition) add('p', item.recognition);
   }
   forward.hidden = ids.length < 2;
   const nextId = ids[(ids.indexOf(id)+1) % ids.length];

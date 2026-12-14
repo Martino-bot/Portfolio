@@ -621,8 +621,9 @@ html[data-background=cinematic] {overflow-x:clip}
 }
 /* Extend only the empty left wall; retain the registered portrait and source photo. */
 [data-background=cinematic] #featured-films .home-scene[data-project="bomma"]::before {
-  /* Complete the extended sweater fade before the stills. */
-  mask-image:linear-gradient(to right,transparent,black 25% 94%,transparent),
+  /* End the room mask before fractional edge tiles can meet the wall. */
+  clip-path:inset(3px);
+  mask-image:linear-gradient(to right,transparent 1%,black 25% 94%,transparent 99%),
     linear-gradient(transparent,black 15% 79%,#000c 83%,#0004 88%,transparent 93%);
   mask-composite:intersect;
 }

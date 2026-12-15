@@ -56,7 +56,9 @@
 .scene[data-project=red-tape] .exposure::before{
   content:"";inset:0;background:linear-gradient(90deg,#06070618,#05070420 32%,#09090866 61%,#0708062b),
      var(--wall) 16% 46% / 159% 110% no-repeat;
-  mask-image:linear-gradient(90deg,black calc(var(--x) - 14cqw),#000a calc(var(--x) - 6cqw),transparent calc(var(--x) + 1cqw));
+  filter:var(--wall-softness);
+  mask-image:var(--wall-falloff),linear-gradient(90deg,black var(--x),transparent calc(var(--x) + var(--w)*.34));
+  mask-composite:intersect;mask-repeat:no-repeat;
 }
 .scene[data-project=red-tape] .exposure > img {
   mask-image:var(--profile),var(--aisle);mask-composite:add;mask-repeat:no-repeat;

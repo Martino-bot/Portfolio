@@ -47,7 +47,7 @@ for (const clip of clips) {
   trigger.onclick = () => showClip(clip);
 }
 for (const image of document.querySelectorAll('.stills img, .bench-strip img, .drawing img, .on-set img')) {
-  const size = image.closest('.stills') ? '(max-width:760px) 33vw, 20vw' : '(max-width:760px) 100vw, 50vw';
+  const size = image.closest('.stills') ? '(max-width:760px) 92vw, 31vw' : '(max-width:760px) 100vw, 50vw';
   window.galleryImage?.(image,size,image.closest('a'));
 }
 const still = document.querySelector('#photo');
@@ -166,8 +166,15 @@ async function addDepth(scene) {
     delete scene.dataset.loading;
   }
 }
+const sceneObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) addDepth(entry.target);
+}, {rootMargin:'240px'});
+scenes.forEach(scene => sceneObserver.observe(scene));
 function refreshDepth() {
-  scenes.forEach(addDepth);
+  for (const scene of scenes) {
+    const rect = scene.getBoundingClientRect();
+    if (rect.bottom > -240 && rect.top < innerHeight + 240) addDepth(scene);
+  }
   schedule();
 }
 reduced.addEventListener('change', refreshDepth);

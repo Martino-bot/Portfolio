@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&amp;display=swap">
   <link rel="stylesheet" href="about.css?v=helmet1">
-  <link rel="stylesheet" href="ai.css?v=helmet1">
+  <link rel="stylesheet" href="ai.css?v=cinema15b">
   <link rel="stylesheet" href="navigation.css?v=helmet1">
   <link rel="stylesheet" href="sound.css?v=dec14e">
   <script defer src="gallery.js?v=dec14d"></script>
-  <script defer src="ai.js?v=dec14d"></script>
+  <script defer src="ai.js?v=cinema15"></script>
   <script defer src="sound.js?v=dec14e"></script>
 </head>
-<body>
+<body id="top">
   <a class="skip" href="#film">Skip to the film</a>
   <header class="site-header">
     <a class="home" href="index.html" aria-label="Martijn Coenen, home"><img src="mark.svg" alt="" width="36" height="28"><span>Martijn Coenen</span></a>
@@ -44,19 +44,23 @@
     </nav>
   </header>
   <main>
-    <section id="film" aria-labelledby="heading">
+    <section id="film" aria-labelledby="film-title">
       <div class="frame" data-depth="media/ai/laurent">
         <video playsinline controls preload="none" poster="media/ai/laurent.webp" width="1600" height="900" aria-label="Le Mécène. Hands turn a rose, then Laurent holds it near his face. Insects and birds are audible. No dialogue.">
           <source src="media/ai/rose-laurent.mp4" type="video/mp4">
           <track kind="captions" src="media/ai/ambience.vtt" srclang="en" label="English">
         </video>
         <div class="slate">
+          <div class="ai-title"><h1 id="heading">AI &amp; tech</h1><p>In the edit. On set. On my workbench.</p></div>
+          <div class="film-title">
           <p><a href="index.html#le-mecene">Le Mécène</a> &nbsp; / &nbsp; Generative video</p>
-          <h1 id="heading">The rose.<br>Then Laurent.</h1>
+          <h2 id="film-title">The rose.<br>Then Laurent.</h2>
           <button type="button" class="watch" aria-label="Play both shots with sound, 16 seconds"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg>Play with sound <span>0:16</span></button>
+          </div>
         </div>
       </div>
-      <div class="caption"><p>The rose stands in for Clara. I wanted you to wince a little as Laurent handles the petals, as if Clara already belonged to him. I made both close-ups with AI from footage we’d shot, matching the light and the movement of his hand across the cut.</p></div>
+      <nav class="ai-route" aria-label="Explore AI and tech"><a href="#film-title">Film &amp; image</a><a href="#chargelink">ChargeLink</a><a href="#hardware">On my workbench</a><a href="#language">AI &amp; automation</a></nav>
+      <div class="caption"><span class="caption-label">Two shots, one scene</span><p>The rose stands in for Clara. I wanted you to wince a little as Laurent handles the petals, as if Clara already belonged to him. I made both close-ups with AI from footage we’d shot, matching the light and the movement of his hand across the cut.</p></div>
       <div class="stills" aria-label="Original stills from the lunch scene">
         <a href="media/ai/102493.webp"><img src="media/ai/102493.webp" width="1440" height="810" alt="Clara and Victor across the lunch table from Laurent"></a>
         <a href="media/ai/102502.webp"><img src="media/ai/102502.webp" width="1440" height="810" alt="The reverse angle on Laurent between Victor and Clara"></a>
@@ -129,10 +133,11 @@
       </div>
     </section>
     <section id="hardware" aria-labelledby="hardware-title">
-      <h2 id="hardware-title">On my workbench</h2>
+      <div class="section-heading"><h2 id="hardware-title">On my<br>workbench</h2><p>Audio, electronics and an aircraft<br>taking shape in Fusion.</p></div>
       <div class="builds">
         <article id="knob">
           <figure><div class="drawing knob"><img id="dial-image" src="media/ai/dial-render.webp" width="1280" height="1280" alt="The Knob product render, a low black dial with a circular display"><button type="button" data-dial aria-controls="dial-image">View early build</button></div><figcaption id="dial-caption" aria-live="polite">The Knob · Finished project · Product render</figcaption></figure>
+          <div class="build-copy">
           <a class="model-link" href="index.html#knob">Explore The Knob</a>
           <h3>Two computers.<br>One pair of headphones.</h3>
           <p>I built The Knob for my own desk. I can hear both computers in the same headphones, turn the dial to adjust one and press it to pick the other. In HDMI mode the dial switches the monitor input.</p>
@@ -142,9 +147,11 @@
             <dt>Audio</dt><dd>Two USB audio bridges and a shared headphone output</dd>
             <dt>Video</dt><dd>UGREEN HDMI switch with relay control</dd>
           </dl></details>
+                  </div>
         </article>
         <article id="uav">
           <figure><a class="drawing aircraft" href="media/ai/uav-v25.webp" aria-label="Enlarge the UAV render"><img id="wing-image" src="media/ai/uav-v25.webp" width="1024" height="1024" alt="The fixed-wing UAV with its internal structure visible in the Fusion model"><span>Enlarge</span></a><figcaption>UAV · Work in progress · Fusion v25</figcaption></figure>
+          <div class="build-copy">
           <a class="model-link" href="index.html#uav">Explore the UAV</a>
           <h3>What if I break<br>a wing?</h3>
           <p>I planned to 3D print the whole aircraft. Then I started thinking about the first bad landing and how much I’d have to print all over again.</p>
@@ -157,11 +164,12 @@
             <dt>Imaging</dt><dd>RunCam and Arducam cameras</dd>
             <dt>Sensing</dt><dd>Benewake distance sensor</dd>
           </dl><small>Parts under consideration as the design evolves.</small></details>
+                  </div>
         </article>
       </div>
     </section>
     <section id="language" aria-labelledby="language-title">
-      <h2 id="language-title">AI &amp; automation</h2>
+      <div class="section-heading"><h2 id="language-title">AI &amp;<br>automation</h2><p>Small tools that find their way<br>into my everyday work.</p></div>
       <article id="home-assistant" class="feature-row">
         <div><p class="fine">Home Assistant &amp; ElevenLabs</p><h3>A voice for the house</h3></div>
         <div><p>I can type a message on my phone and have it spoken in French on a HomePod mini. ElevenLabs generates the voice. Home Assistant keeps the audio locally, so a favourite phrase can play again without another request.</p>
@@ -194,7 +202,7 @@
       </article>
     </section>
   </main>
-  <footer class="end"><a href="index.html#work">All work</a><a href="index.html#contact">Contact Martijn</a></footer>
+  <footer class="end"><a href="index.html#work">All work</a><a href="index.html#contact">Contact</a><a href="#top">Back to top</a></footer>
   <dialog id="photo" aria-label="Full-size image"><button type="button" aria-label="Close image"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="m5 5 16 16M5 21 21 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><img alt=""></dialog>
   <dialog id="player"><button type="button" aria-label="Close video"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="m5 5 16 16M5 21 21 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></dialog>
 </body>

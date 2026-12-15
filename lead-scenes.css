@@ -49,26 +49,14 @@
   mask-composite:intersect;
 }
 .scene[data-project=red-tape] .exposure {
-  --wall:url(media/scenery/truck-extended-1920.webp);
   --h:max(40cqw,100cqh);--center:calc(var(--h)*.497);--anchor:100cqw;--focus:.998;
   background:linear-gradient(165deg,#070807,#131510 65%,#0a0b08);
-}
-.scene[data-project=red-tape] .exposure::before{
-  content:"";inset:0;background:linear-gradient(90deg,#06070618,#05070420 32%,#09090866 61%,#0708062b),
-     var(--wall) 16% 46% / 159% 110% no-repeat;
-  filter:var(--wall-softness);
-  mask-image:var(--wall-falloff),linear-gradient(90deg,black var(--x),transparent calc(var(--x) + var(--w)*.34));
-  mask-composite:intersect;mask-repeat:no-repeat;
-}
-.scene[data-project=red-tape] .exposure > img {
-  mask-image:var(--profile),var(--aisle);mask-composite:add;mask-repeat:no-repeat;
 }
 .scene[data-project=coenenvideo] .exposure > img {object-position:50% 55%;mask-image:none}
 @media(min-width:1650px), (min-resolution:1.55dppx) and (min-width:830px){
   .scene[data-project=bomma] .exposure {--room:url(media/scenery/portrait-room-3840.webp)}
   .scene[data-project=vermeer] .exposure {--room:url(media/scenery/dutch-room-3840.webp);--coat:url(media/scenery/vermeer-finish-garment-3840.webp)}
   .scene[data-project=le-mecene] .exposure {--room:url(media/scenery/gallery-wings-3840.webp)}
-  .scene[data-project=red-tape] .exposure {--wall:url(media/scenery/truck-extended-3840.webp)}
 }
 @media(max-aspect-ratio:6/5){
   .scene[data-project=red-tape] .exposure {--anchor:52cqw;--focus:.446}

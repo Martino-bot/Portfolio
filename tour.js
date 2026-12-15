@@ -66,7 +66,9 @@ const archive = [...order.map(find), ...projects.filter(p => !order.includes(p.i
 const firstInAll = ['vermeer', 'bomma', 'red-tape', 'le-mecene', 'coenenvideo'];
 const allWork = [...firstInAll.map(find), ...archive.filter(p => !firstInAll.includes(p.id))];
 const thumbnail = (id, width) => `media/optimized/${id}-${width}.webp`;
-const sceneSources = id => [1024,1280,1920,2560,3840].map(width => `${width === 1024 ? thumbnail(id,width) : `media/uhd/${id}-${width}.webp`} ${width}w`).join(', ');
+const truck = document.querySelector('#production .home-scene > img');
+const sceneSources = id => id === 'red-tape' ? truck.srcset :
+  [1024,1280,1920,2560,3840].map(width => `${width === 1024 ? thumbnail(id,width) : `media/uhd/${id}-${width}.webp`} ${width}w`).join(', ');
 const dialog = document.querySelector('dialog');
 const article = dialog.querySelector('article');
 const forward = document.querySelector('#forward');
@@ -229,7 +231,8 @@ function showPreview(item) {
     scene.setAttribute('aria-hidden','true');
     const image = new Image();
     image.alt = '';
-    image.sizes = '(max-width:650px) max(100vw, 100vh), max(100vw, 178vh)';
+    image.sizes = item.id === 'red-tape' ? '(max-width:650px) max(198vw, 191vh), max(191vw, 333vh)' :
+      '(max-width:650px) max(100vw, 100vh), max(100vw, 178vh)';
     image.srcset = sceneSources(item.id);
     image.src = thumbnail(item.id,1024);
     scene.append(image);
@@ -843,7 +846,7 @@ async function openProject(id, ids, fromHistory = false) {
     const scene = add('div','',{className:'scene'});
     scene.dataset.project = id;
     const still = new Image();
-    still.sizes = '100vw';
+    still.sizes = id === 'red-tape' ? 'max(128vw, 250vh)' : '100vw';
     still.srcset = sceneSources(item.id);
     still.src = item.image;
     still.alt = '';

@@ -649,33 +649,26 @@ function animateResults(group) {
   }
   requestAnimationFrame(count);
 }
-const pendingResults = new Set(document.querySelectorAll('.results'));
-let milestones;
-function observeResults() {
-  milestones?.disconnect();
-  if (!pendingResults.size) return;
-  // Use viewport height here. Percentage root margins depend on viewport width.
-  milestones = new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (observer !== milestones || entry.intersectionRatio < .5 || !pendingResults.delete(entry.target)) continue;
-      observer.unobserve(entry.target);
-      if (!countedResults.has(entry.target)) animateResults(entry.target);
-    }
-  }, {rootMargin:'0px 0px -' + Math.round(innerHeight * .22) + 'px 0px', threshold:.5});
-  for (const group of pendingResults) milestones.observe(group);
+// Start the stagger when the digits enter the viewport from either direction.
+const milestones = new IntersectionObserver((entries, observer) => {
+  for (const entry of entries) {
+    if (entry.intersectionRatio < .01) continue;
+    observer.unobserve(entry.target);
+    const group = entry.target.closest('.results');
+    if (!countedResults.has(group)) animateResults(group);
+  }
+}, {threshold:.01});
+for (const group of document.querySelectorAll('.results')) {
+  if (reduceMotion) finishResults(group);
+  else {
+    const counters = group.querySelectorAll('[data-count]');
+    counters.forEach(counter => setCount(counter,0));
+    if (counters.length) milestones.observe(counters[0]);
+  }
 }
-for (const group of pendingResults) {
-  if (reduceMotion) {
-    finishResults(group);
-    pendingResults.delete(group);
-  } else group.querySelectorAll('[data-count]').forEach(counter => setCount(counter,0));
-}
-observeResults();
-window.addEventListener('resize',observeResults);
 reduced.addEventListener('change', () => {
   if (!reduceMotion) return;
-  milestones?.disconnect();
-  pendingResults.clear();
+  milestones.disconnect();
   document.querySelectorAll('.results').forEach(finishResults);
 });
 let archiveFrame, armedRow, archivePointerX, archivePointerY;

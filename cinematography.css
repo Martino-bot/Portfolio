@@ -729,8 +729,12 @@ html[data-background=cinematic] {overflow-x:clip}
   }
   .pearl-portrait .pearl-fabric {
     height:224%;
-    animation:pearl-shadow 1.71s .16s backwards, pearl-light 2.46s .7s backwards;
-    animation-timing-function:cubic-bezier(.33333,0,.66667,1);
+    /* A broad, curved edge reaches the lit sleeve before the folds in shadow. */
+    mask-image:radial-gradient(ellipse 165% 65% at 32% 0%,
+      black 80%,rgb(0 0 0 / .94) 83%,rgb(0 0 0 / .5) 90%,rgb(0 0 0 / .06) 97%,transparent 100%);
+    mask-size:100% 200%;
+    mask-repeat:no-repeat;
+    animation:pearl-reveal 3.2s .16s backwards;
   }
   #vermeer-motion:has(.pearl-portrait) .film-feature__tableaux {
     margin-top:clamp(88px,11vw,224px);
@@ -746,10 +750,10 @@ html[data-background=cinematic] {overflow-x:clip}
     margin-top:clamp(66px,24vw,117px);
   }
 }
-@keyframes pearl-shadow { from { opacity:0 } to { opacity:1 } }
-@keyframes pearl-light {
-  from { filter:brightness(.185) contrast(.922) }
-  to { filter:brightness(1) contrast(1) }
+@keyframes pearl-reveal {
+  from { mask-position:50% 82.4%; animation-timing-function:cubic-bezier(.41,.055,.35,.64) }
+  54% { mask-position:50% 51%; animation-timing-function:cubic-bezier(.4,.116,.48,1) }
+  to { mask-position:50% 0% }
 }
 
 /* Only defer paint. The original positions and scroll distances must stay fixed. */

@@ -232,7 +232,23 @@ article video { background:var(--paper) }
 .campaign-copy p { max-width:45ch; line-height:1.32 }
 .cut { position:relative }
 .cut video { display:block; width:100%; height:auto }
-.motion { position:absolute; right:12px; bottom:12px; min-height:44px; min-width:123px; background:var(--overlay); color:var(--ink); padding:9px 16px; border-radius:40px; font-size:14px }
+.motion {
+  position:absolute; z-index:2; display:grid; place-items:center;
+  width:48px; height:48px; border-radius:50%; color:var(--ink);
+  background:rgb(8 10 12 / .76); border:1px solid rgb(255 255 255 / .45);
+}
+#featured-films .cut .motion { inset:50% auto auto 50%; transform:translate(-50%,-50%); padding:0 }
+#vermeer-motion .motion { left:54%; top:75%; transform:translate(-50%,-50%) }
+@media (max-width:700px) { #vermeer-motion .motion { left:76% } }
+.motion::before {
+  content:""; width:14px; height:16px; background:currentColor;
+  clip-path:polygon(0 0,100% 50%,0 100%); transform:translateX(1px);
+}
+.motion.is-playing::before {
+  width:13px; height:15px; clip-path:none; transform:none;
+  background:linear-gradient(to right,currentColor 34%,transparent 34% 66%,currentColor 66%);
+}
+@media (hover:hover) { .motion:hover { background:var(--ink); color:var(--paper) } }
 .motion:active { background:var(--ink); color:var(--paper) }
 .results { grid-column:1/-1; display:flex; text-align:center; justify-content:space-around }
 .results { margin:clamp(42px,6vw,125px) 0 0 }
@@ -249,7 +265,6 @@ model-viewer:not(:defined) { display:none }
   .results dd { font-size:12vw }
   .results dt { font-size:14px; letter-spacing:-.015em }
   .results div { justify-content:end }
-  .motion { right:8px; bottom:8px; padding:7px 12px }
   .row-title { overflow-wrap:anywhere }
   .row { gap:8px }
 }

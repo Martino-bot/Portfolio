@@ -193,6 +193,7 @@ function revealPearl(scene) {
   video.className = 'pearl-source';
   if (pearlPhone) Object.assign(video.style, {width:'896px', height:'504px'});
   video.setAttribute('aria-hidden','true');
+  const playButton = scene.querySelector('.motion');
   const layer = document.createElement('span');
   layer.className = 'pearl-portrait';
   layer.setAttribute('aria-hidden','true');
@@ -235,19 +236,26 @@ function revealPearl(scene) {
     if (!layer.isConnected) scene.append(layer);
     if (!video.ended) video.requestVideoFrameCallback?.(paint);
   }
+  playButton.onclick = sync;
   function sync() {
-    if (video.ended) return;
+    playButton.hidden = true;
+    if (video.ended || video.error) return;
     if (visible && !document.hidden && !dialog.open && !reduceMotion &&
         document.documentElement.dataset.reelPlaying !== 'true') {
-      video.play().catch(() => {}); // A blocked autoplay leaves the portrait still.
+      video.play().catch(error => {
+        if (error.name === 'NotAllowedError' && visible && video.paused && !reduceMotion && !video.error) {
+          playButton.hidden = false;
+        }
+      });
     } else video.pause();
   }
-  if (video.readyState >= 2) paint();
-  else video.onloadeddata = paint;
   // Capture the last pose even if a busy browser skipped its presentation callback.
   video.onended = () => { if (video.readyState >= 2) paint(); };
-  if (!video.requestVideoFrameCallback) {
-    // Older WebKit has no video-frame callback. Sample this 25 fps shot only while playing.
+  if (video.requestVideoFrameCallback) {
+    if (video.readyState >= 2) paint();
+    else video.onloadeddata = paint;
+  } else {
+    // Before playback, older WebKit can return an empty frame. Keep the poster until playing.
     let tick, last = -1;
     function sample() {
       const frame = Math.floor(video.currentTime * 25);
@@ -260,7 +268,7 @@ function revealPearl(scene) {
     video.onplaying = () => { cancelAnimationFrame(tick); sample(); };
     video.onpause = () => cancelAnimationFrame(tick);
   }
-  video.onerror = () => { video.remove(); layer.remove(); };
+  video.onerror = () => { playButton.hidden = true; video.remove(); layer.remove(); };
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .1;
     sync();
@@ -410,7 +418,8 @@ for (const group of document.querySelectorAll('.cut')) {
   const canPlay = () => visible && !paused && motionAllowed && !document.hidden && !dialog.open && document.documentElement.dataset.reelPlaying !== 'true';
   const label = () => {
     const playing = videos.every(video => !video.paused);
-    button.textContent = (playing ? 'Pause' : 'Play') + (videos.length > 1 ? ' previews' : ' preview');
+    button.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + (videos.length > 1 ? ' previews' : ' preview'));
+    button.classList.toggle('is-playing', playing);
     button.hidden = (playing && !button.matches(':focus-visible')) || !visible;
   };
   function updatePlayback() {

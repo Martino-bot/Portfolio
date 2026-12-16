@@ -731,3 +731,12 @@ html[data-background=cinematic] {overflow-x:clip}
   }
   .pearl-portrait canvas { top:4%; height:110%; translate:-19% 0 }
 }
+
+/* Only defer paint. The original positions and scroll distances must stay fixed. */
+html.defer-scenes[data-background=cinematic] #featured-films .home-scene:not(.artwork-ready)::before,
+html.defer-scenes[data-background=cinematic] #featured-films .home-scene:not(.artwork-ready)::after {
+  background-image:none;
+}
+html.defer-scenes[data-background=cinematic] #featured-films .home-scene[data-project=vermeer]:not(.artwork-ready) > img {
+  content:normal;
+}

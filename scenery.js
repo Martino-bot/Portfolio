@@ -10,11 +10,23 @@
   const names = ['opening', ...scenes.map(s=>s.dataset.project), 'index', 'forest'];
   const pieces = names.map(name=>{
     const item = document.createElement('div');
-    item.className='environment env-'+name;
+    item.className='environment';
+    item.dataset.environment=name;
     field.append(item);
     return item;
   });
   document.body.prepend(field);
+  // Keep the full-size room textures out of the initial download.
+  const artwork = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      artwork.unobserve(target);
+      if (target.dataset.environment) target.classList.add('env-' + target.dataset.environment);
+      else target.classList.add('artwork-ready');
+    }
+  }, {rootMargin:'700px 0px'});
+  pieces[0].classList.add('env-opening');
+  for (const element of [...pieces.slice(1), ...scenes]) artwork.observe(element);
   // One common top/bottom matte. Overlap the two edges by 2px before blending.
   const road = film.querySelector('#campaign .home-scene > img');
   const strip = document.createElement('span');

@@ -214,6 +214,7 @@ function revealPearl(scene) {
     ctx.drawImage(poster,0,0,canvas.width,canvas.height);
     scene.append(layer);
   };
+  poster.fetchPriority = 'high';
   poster.src = 'media/features/vermeer-portrait.webp?v=turn16';
   scene.append(video);
   let visible = false;
@@ -278,7 +279,7 @@ if (pearlScene) {
     if (!entry.isIntersecting) return;
     approach.disconnect();
     revealPearl(pearlScene);
-  }, {rootMargin:'3300px 0px'});
+  }, {rootMargin:'2600px 0px'});
   approach.observe(pearlScene);
 }
 
@@ -299,6 +300,22 @@ const nearby = new IntersectionObserver(entries => {
 }, {rootMargin:'380px 0px'});
 document.querySelectorAll('#featured-films .home-scene, #featured-films video[data-poster]').forEach(scene => nearby.observe(scene));
 nearby.observe(preview);
+
+// Keep the opening free of video transfers. Give the three concurrent clips
+// a head start once the visitor scrolls toward them.
+function bufferPreviews() {
+  const approaching = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      approaching.unobserve(target);
+      if (!reduceMotion && !navigator.connection?.saveData && !dialog.open &&
+          document.documentElement.dataset.reelPlaying !== 'true') target.preload = 'auto';
+    }
+  }, {rootMargin:'0px 0px 860px'});
+  clips.forEach(clip => approaching.observe(clip));
+}
+if (scrollY > 0) bufferPreviews();
+else window.addEventListener('scroll', bufferPreviews, {once:true, passive:true});
 // One persistent camera for the flat truck photograph, shared across selections.
 followExposure(preview);
 
@@ -392,19 +409,17 @@ for (const group of document.querySelectorAll('.cut')) {
   let generation = 0;
   const canPlay = () => visible && !paused && motionAllowed && !document.hidden && !dialog.open && document.documentElement.dataset.reelPlaying !== 'true';
   const label = () => {
-    const playing = videos.some(video => !video.paused);
+    const playing = videos.every(video => !video.paused);
     button.textContent = (playing ? 'Pause' : 'Play') + (videos.length > 1 ? ' previews' : ' preview');
     button.hidden = (playing && !button.matches(':focus-visible')) || !visible;
   };
   function updatePlayback() {
     const current = ++generation;
     if (canPlay()) {
-      Promise.all(videos.map(video => video.play())).catch(() => {
-        if (current !== generation) return;
-        paused = true;
-        videos.forEach(video => video.pause());
-        label();
-      });
+      // A stalled or blocked clip should not stop the other previews.
+      for (const video of videos) {
+        video.play().catch(() => { if (current === generation) label(); });
+      }
     } else videos.forEach(video => video.pause());
     label();
   }
@@ -414,9 +429,10 @@ for (const group of document.querySelectorAll('.cut')) {
       label();
     };
     video.onpause = label;
+    video.onerror = label;
   });
   button.onclick = () => {
-    paused = videos.some(video => !video.paused);
+    paused = videos.every(video => !video.paused);
     motionAllowed = true;
     updatePlayback();
   };

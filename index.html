@@ -7,6 +7,14 @@
   <meta name="description" content="Martijn Coenen’s films and social campaigns. A documentary about my grandparents, a tense lunch in Le Mécène, stop-motion edits, and the work behind each one.">
   <meta property="og:image" content="https://martijncoenen.be/media/vermeer.jpg">
   <script>
+    if ('IntersectionObserver' in window) document.documentElement.classList.add('defer-scenes');
+    // Opening a shared section should not play every video on the way down.
+    if (location.hash) {
+      document.documentElement.style.scrollBehavior = 'auto';
+      addEventListener('load', () => requestAnimationFrame(() => {
+        document.documentElement.style.removeProperty('scroll-behavior');
+      }), {once:true});
+    }
     const pearlPhone = Math.min(screen.width, innerWidth) <= 500;
     const pearlClip = pearlPhone
       ? 'media/features/vermeer-portrait-mobile.mp4?v=mobile16'
@@ -30,12 +38,12 @@
   <link rel="stylesheet" href="sound.css?v=dec14e">
   <script defer src="gallery.js?v=dec14d"></script>
   <script defer src="projects.js?v=dec14d"></script>
-  <link rel="stylesheet" href="cinematography.css?v=pearl-turn16">
-  <script defer src="scenery.js?v=cinema14f"></script>
+  <link rel="stylesheet" href="cinematography.css?v=stream16">
+  <script defer src="scenery.js?v=stream16"></script>
   <script defer src="depth.js?v=withdraw1"></script>
   <script defer src="project.js?v=projects15a"></script>
   <script defer src="detail-body.js?v=projects15a"></script>
-  <script defer src="tour.js?v=pearl-mobile16"></script>
+  <script defer src="tour.js?v=stream16"></script>
   <script defer src="sound.js?v=dec14e"></script>
   <link rel="stylesheet" href="interior.css?v=panorama15">
   <link rel="stylesheet" href="project.css?v=close16">
@@ -91,9 +99,9 @@
         <h2 id="feature-campaign-title">Coenenvideo</h2>
       </div>
       <div class="cut car-work">
-        <a href="#audi" aria-label="Watch Audi EV"><video src="media/edits/audi.mp4" data-poster="media/edits/audi.webp" muted playsinline loop preload="none" width="630" height="1120"></video></a>
-        <a href="#aston" aria-label="Watch Aston Martin"><video src="media/edits/aston.mp4" data-poster="media/edits/aston.webp" muted playsinline loop preload="none" width="630" height="1120"></video></a>
-        <a href="#ford" aria-label="Watch Ford Mustang"><video src="media/edits/ford.mp4" data-poster="media/edits/ford.webp" muted playsinline loop preload="none" width="630" height="1120"></video></a>
+        <a href="#audi" aria-label="Watch Audi EV"><video src="media/optimized/edits/audi.mp4" data-poster="media/edits/audi.webp" muted playsinline loop preload="none" width="630" height="1120"></video></a>
+        <a href="#aston" aria-label="Watch Aston Martin"><video src="media/optimized/edits/aston.mp4" data-poster="media/edits/aston.webp" muted playsinline loop preload="none" width="630" height="1120"></video></a>
+        <a href="#ford" aria-label="Watch Ford Mustang"><video src="media/optimized/edits/ford.mp4" data-poster="media/edits/ford.webp" muted playsinline loop preload="none" width="630" height="1120"></video></a>
         <button id="motion" class="motion" type="button" hidden>Play previews</button>
       </div>
       <div class="campaign-copy">
@@ -123,7 +131,7 @@
         <div class="film-intro__copy"><p>I directed this short about a young North Korean soldier caught in a drone war that was never his to fight.</p><div class="film-actions"><a class="play-film" href="https://youtu.be/lTt3Nh-3te0" data-film="red-tape" aria-label="Play film 4:11, Red Tape" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg>Play film <small>4:11</small></a><a href="#red-tape">Behind the scenes</a></div></div>
       </div>
       <div class="cut">
-        <video src="media/optimized/truck-scene.mp4" data-poster="media/optimized/truck-1440.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="The soldiers riding in the back of the truck in Red Tape"></video>
+        <video src="media/optimized/edits/truck-scene.mp4" data-poster="media/optimized/truck-1440.webp" muted playsinline loop preload="none" width="1280" height="720" aria-label="The soldiers riding in the back of the truck in Red Tape"></video>
         <button class="motion" hidden>Play preview</button>
       </div>
       <ul class="production-facts">

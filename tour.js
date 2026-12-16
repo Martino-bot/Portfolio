@@ -185,9 +185,10 @@ hero.onpointerleave = () => { pointerX=0; pointerY=0 };
 function revealPearl(scene) {
   if (reduceMotion || navigator.connection?.saveData || location.protocol === 'file:' ||
       document.documentElement.dataset.background !== 'cinematic') return;
-  const video = document.createElement('video');
+  const video = window.pearlPreload || document.createElement('video');
   if (!video.canPlayType('video/mp4')) return;
   video.muted = video.playsInline = true;
+  video.preload = 'auto';
   // WebKit needs a laid-out decoder at the encoded size for canvas sampling.
   video.className = 'pearl-source';
   video.setAttribute('aria-hidden','true');
@@ -232,14 +233,28 @@ function revealPearl(scene) {
     if (!layer.isConnected) scene.append(layer);
     if (!video.ended) video.requestVideoFrameCallback?.(paint);
   }
+  let startTimer, started = false;
   function sync() {
     if (video.ended) return;
-    if (visible && !document.hidden && !dialog.open && !reduceMotion &&
-        document.documentElement.dataset.reelPlaying !== 'true') {
-      video.play().catch(() => {}); // A blocked autoplay leaves the portrait still.
-    } else video.pause();
+    if (!visible || document.hidden || dialog.open || reduceMotion ||
+        document.documentElement.dataset.reelPlaying === 'true') {
+      clearTimeout(startTimer);
+      startTimer = undefined;
+      video.pause();
+      return;
+    }
+    // Give a slow transfer a head start. Some mobile browsers only buffer on play.
+    if (!started && video.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA) {
+      startTimer ??= setTimeout(() => { started = true; sync(); }, 2800);
+      return;
+    }
+    clearTimeout(startTimer);
+    started = true;
+    video.play().catch(() => {}); // A blocked autoplay leaves the portrait still.
   }
-  video.onloadedmetadata = () => video.requestVideoFrameCallback?.(paint);
+  video.oncanplaythrough = () => { if (!started && visible) sync(); };
+  if (video.readyState >= 2) paint();
+  else video.onloadeddata = paint;
   // Capture the last pose even if a busy browser skipped its presentation callback.
   video.onended = () => { if (video.readyState >= 2) paint(); };
   if (!video.requestVideoFrameCallback) {
@@ -258,14 +273,25 @@ function revealPearl(scene) {
   }
   video.onerror = () => { video.remove(); layer.remove(); };
   new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= .55;
+    visible = entry.intersectionRatio >= .3;
     sync();
-  },{threshold:.55}).observe(scene);
+  },{threshold:.3}).observe(scene);
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
   document.addEventListener('reelplaybackchange',sync);
   new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
-  video.src = 'media/features/vermeer-portrait.mp4?v=turn16';
+  if (!video.src || video.error) video.src = 'media/features/vermeer-portrait.mp4?v=fast16';
+}
+
+// Buffer this one-shot portrait while the visitor approaches the preceding films.
+const pearlScene = document.querySelector('#vermeer-motion .home-scene');
+if (pearlScene) {
+  const approach = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    approach.disconnect();
+    revealPearl(pearlScene);
+  }, {rootMargin:'2800px 0px'});
+  approach.observe(pearlScene);
 }
 
 // Reserve the artwork's footprint in HTML, then load only nearby scenes.
@@ -280,7 +306,6 @@ const nearby = new IntersectionObserver(entries => {
       if (selected.length) showPreview(find(previewId) || selected[0]);
     } else {
       followExposure(target);
-      if (target.dataset.project === 'vermeer') revealPearl(target);
     }
   }
 }, {rootMargin:'380px 0px'});

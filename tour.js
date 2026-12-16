@@ -180,6 +180,94 @@ hero.onpointermove = event => {
 };
 hero.onpointerleave = () => { pointerX=0; pointerY=0 };
 
+// The two halves of one silent video keep the portrait and its matte in sync.
+// Leave the existing photograph in place until the first frame is ready.
+function revealPearl(scene) {
+  if (reduceMotion || navigator.connection?.saveData || location.protocol === 'file:' ||
+      document.documentElement.dataset.background !== 'cinematic') return;
+  const video = document.createElement('video');
+  if (!video.canPlayType('video/mp4')) return;
+  video.muted = video.playsInline = true;
+  // WebKit needs a laid-out decoder at the encoded size for canvas sampling.
+  video.className = 'pearl-source';
+  video.setAttribute('aria-hidden','true');
+  const layer = document.createElement('span');
+  layer.className = 'pearl-portrait';
+  layer.setAttribute('aria-hidden','true');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const buffer = document.createElement('canvas');
+  const source = buffer.getContext('2d',{willReadFrequently:true});
+  if (!ctx || !source) return;
+  const scale = Math.min(1,Math.max(480,scene.clientHeight * 1.26 * devicePixelRatio) / 720);
+  canvas.width = Math.round(640 * scale);
+  canvas.height = Math.round(720 * scale);
+  buffer.width = canvas.width * 2;
+  buffer.height = canvas.height;
+  layer.append(canvas);
+  // Match the opening frame while the video buffers, especially in the phone crop.
+  const poster = new Image();
+  poster.onload = () => {
+    if (layer.isConnected || video.error) return;
+    ctx.drawImage(poster,0,0,canvas.width,canvas.height);
+    scene.append(layer);
+  };
+  poster.src = 'media/features/vermeer-portrait.webp?v=turn16';
+  scene.append(video);
+  let visible = false;
+  function paint() {
+    const {width:w, height:h} = canvas;
+    // Sample both planes in one readback, then only present the colour half.
+    source.drawImage(video,0,0,2*w,h);
+    const frame = source.getImageData(0,0,2*w,h);
+    const pixels = frame.data;
+    // The top corner is always clear. Some decoders return studio-range levels.
+    const stride = 4*w;
+    const black = pixels[stride] === 16 ? 16 : 0;
+    const gain = black ? 255 / 219 : 1;
+    for (let row=0; row<pixels.length; row+=2*stride) {
+      for (let i=row; i<row+stride; i+=4) pixels[i+3] = (pixels[i+stride]-black)*gain;
+    }
+    ctx.putImageData(frame,0,0,0,0,w,h);
+    if (!layer.isConnected) scene.append(layer);
+    if (!video.ended) video.requestVideoFrameCallback?.(paint);
+  }
+  function sync() {
+    if (video.ended) return;
+    if (visible && !document.hidden && !dialog.open && !reduceMotion &&
+        document.documentElement.dataset.reelPlaying !== 'true') {
+      video.play().catch(() => {}); // A blocked autoplay leaves the portrait still.
+    } else video.pause();
+  }
+  video.onloadedmetadata = () => video.requestVideoFrameCallback?.(paint);
+  // Capture the last pose even if a busy browser skipped its presentation callback.
+  video.onended = () => { if (video.readyState >= 2) paint(); };
+  if (!video.requestVideoFrameCallback) {
+    // Older WebKit has no video-frame callback. Sample this 25 fps shot only while playing.
+    let tick, last = -1;
+    function sample() {
+      const frame = Math.floor(video.currentTime * 25);
+      if (frame !== last && video.readyState >= 2) {
+        paint();
+        last = frame;
+      }
+      if (!video.paused) tick = requestAnimationFrame(sample);
+    }
+    video.onplaying = () => { cancelAnimationFrame(tick); sample(); };
+    video.onpause = () => cancelAnimationFrame(tick);
+  }
+  video.onerror = () => { video.remove(); layer.remove(); };
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .55;
+    sync();
+  },{threshold:.55}).observe(scene);
+  reduced.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  document.addEventListener('reelplaybackchange',sync);
+  new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
+  video.src = 'media/features/vermeer-portrait.mp4?v=turn16';
+}
+
 // Reserve the artwork's footprint in HTML, then load only nearby scenes.
 const nearby = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
@@ -192,6 +280,7 @@ const nearby = new IntersectionObserver(entries => {
       if (selected.length) showPreview(find(previewId) || selected[0]);
     } else {
       followExposure(target);
+      if (target.dataset.project === 'vermeer') revealPearl(target);
     }
   }
 }, {rootMargin:'380px 0px'});

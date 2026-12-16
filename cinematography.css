@@ -704,3 +704,30 @@ html[data-background=cinematic] {overflow-x:clip}
     background-image:url("media/scenery/vermeer-finish-garment-3840.webp");
   }
 }
+
+/* Anchor the frame to the end of the live word, even if the font changes. */
+#vermeer-motion .pearl-source {
+  position:absolute; inset:0 auto auto 0; width:1280px; height:720px; max-width:none;
+  opacity:0; pointer-events:none; clip-path:inset(100%);
+}
+.pearl-portrait { display:none }
+@media (prefers-reduced-motion:no-preference) {
+  [data-background=cinematic] #vermeer-motion .home-scene:has(.pearl-portrait) > img,
+  [data-background=cinematic] #vermeer-motion .home-scene:has(.pearl-portrait)::before { display:none }
+  [data-background=cinematic] #vermeer-motion .pearl-portrait {
+    display:block; flex:0 0 0; align-self:center; position:relative;
+    height:100%; pointer-events:none; z-index:1;
+    translate:var(--pass-x) var(--pass-y);
+  }
+  .pearl-portrait canvas {
+    display:block; position:absolute; top:-5%; left:0; height:126%; width:auto;
+    translate:-20% 0;
+    mask-image:linear-gradient(black 80%,#000c 88%,transparent 100%);
+  }
+}
+@media (max-width:700px) and (prefers-reduced-motion:no-preference) {
+  [data-background=cinematic] #vermeer-motion .home-scene:has(.pearl-portrait) {
+    align-items:center; padding-bottom:0;
+  }
+  .pearl-portrait canvas { top:4%; height:110%; translate:-19% 0 }
+}

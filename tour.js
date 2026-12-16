@@ -191,6 +191,7 @@ function revealPearl(scene) {
   video.preload = 'auto';
   // WebKit needs a laid-out decoder at the encoded size for canvas sampling.
   video.className = 'pearl-source';
+  if (pearlPhone) Object.assign(video.style, {width:'896px', height:'504px'});
   video.setAttribute('aria-hidden','true');
   const layer = document.createElement('span');
   layer.className = 'pearl-portrait';
@@ -200,7 +201,7 @@ function revealPearl(scene) {
   const buffer = document.createElement('canvas');
   const source = buffer.getContext('2d',{willReadFrequently:true});
   if (!ctx || !source) return;
-  const scale = Math.min(1,Math.max(480,scene.clientHeight * 1.26 * devicePixelRatio) / 720);
+  const scale = Math.min(pearlPhone ? .7 : 1, Math.max(480,scene.clientHeight * 1.26 * devicePixelRatio) / 720);
   canvas.width = Math.round(640 * scale);
   canvas.height = Math.round(720 * scale);
   buffer.width = canvas.width * 2;
@@ -233,26 +234,13 @@ function revealPearl(scene) {
     if (!layer.isConnected) scene.append(layer);
     if (!video.ended) video.requestVideoFrameCallback?.(paint);
   }
-  let startTimer, started = false;
   function sync() {
     if (video.ended) return;
-    if (!visible || document.hidden || dialog.open || reduceMotion ||
-        document.documentElement.dataset.reelPlaying === 'true') {
-      clearTimeout(startTimer);
-      startTimer = undefined;
-      video.pause();
-      return;
-    }
-    // Give a slow transfer a head start. Some mobile browsers only buffer on play.
-    if (!started && video.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA) {
-      startTimer ??= setTimeout(() => { started = true; sync(); }, 2800);
-      return;
-    }
-    clearTimeout(startTimer);
-    started = true;
-    video.play().catch(() => {}); // A blocked autoplay leaves the portrait still.
+    if (visible && !document.hidden && !dialog.open && !reduceMotion &&
+        document.documentElement.dataset.reelPlaying !== 'true') {
+      video.play().catch(() => {}); // A blocked autoplay leaves the portrait still.
+    } else video.pause();
   }
-  video.oncanplaythrough = () => { if (!started && visible) sync(); };
   if (video.readyState >= 2) paint();
   else video.onloadeddata = paint;
   // Capture the last pose even if a busy browser skipped its presentation callback.
@@ -273,14 +261,14 @@ function revealPearl(scene) {
   }
   video.onerror = () => { video.remove(); layer.remove(); };
   new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= .3;
+    visible = entry.intersectionRatio >= .1;
     sync();
-  },{threshold:.3}).observe(scene);
+  },{threshold:.1}).observe(scene);
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
   document.addEventListener('reelplaybackchange',sync);
   new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
-  if (!video.src || video.error) video.src = 'media/features/vermeer-portrait.mp4?v=fast16';
+  if (!video.src || video.error) video.src = pearlClip;
 }
 
 // Buffer this one-shot portrait while the visitor approaches the preceding films.
@@ -290,7 +278,7 @@ if (pearlScene) {
     if (!entry.isIntersecting) return;
     approach.disconnect();
     revealPearl(pearlScene);
-  }, {rootMargin:'2800px 0px'});
+  }, {rootMargin:'3300px 0px'});
   approach.observe(pearlScene);
 }
 

@@ -115,18 +115,18 @@ dialog.loading article,dialog.loading .detail-footer { opacity:0; transition:non
 #close { padding:0; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; margin:8px 0; background:var(--overlay) }
 #close span { font-size:26px }
 .floating-reel { position:fixed; z-index:20; right:24px; bottom:24px; width:min(560px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:hidden; border:1px solid var(--player-border); border-radius:16px; background:var(--player-surface); color:var(--ink); box-shadow:var(--player-shadow) }
-.floating-reel[hidden] { display:none }
+html:has(#reel-player:not([hidden])) { overflow:hidden; scrollbar-gutter:auto }
+#reel-player { position:fixed; z-index:20; inset:0; background:#000; color:#fff }
+#reel-player video { display:block; width:100%; height:100%; object-fit:contain }
 .floating-reel__bar { display:flex; align-items:center; justify-content:space-between; height:52px; padding:4px 8px }
-#reel-handle { display:flex; align-items:center; gap:9px; min-height:44px; padding:0 10px; cursor:grab; touch-action:none; font-size:14px }
-#reel-handle:active { cursor:grabbing }
-#reel-handle span { font-size:24px; opacity:.65 }
 #reel-close,#score-player button { display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; background:var(--player-control); font-size:28px; line-height:1 }
-#reel-close:hover,#score-player button:hover { background:var(--player-control-hover) }
+#score-player button:hover { background:var(--player-control-hover) }
+#reel-close { position:absolute; z-index:1; top:calc(12px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right)); background:rgb(0 0 0 / .65) }
+#reel-close:hover { background:#000 }
 #score-player { margin:0; padding:0; left:auto; top:auto; width:min(420px,calc(100% - 32px)); display:none }
 #score-player:popover-open { display:block }
 #score-player a { margin-left:8px; font-size:14px }
 #score-player iframe { display:block; width:100%; aspect-ratio:16/9; min-height:200px; max-height:calc(100dvh - 86px); border:0 }
-.floating-reel video { display:block; width:100%; max-height:calc(100dvh - 84px); margin:0; aspect-ratio:16/9; object-fit:contain; background:var(--paper) }
 @media (max-width:650px) { .floating-reel { right:16px; bottom:16px } .project-page #close { padding:0 } }
 article h2,article p,#forward,.media-links { margin:0 5% 22px }
 article h2 { font-size:clamp(44px,5vw,75px); text-wrap:balance }

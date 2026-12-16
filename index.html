@@ -9,7 +9,7 @@
   <link rel="icon" href="mark.svg">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&amp;display=swap">
-  <link rel="stylesheet" href="style.css?v=dec14b">
+  <link rel="stylesheet" href="style.css?v=reel16">
   <link rel="stylesheet" href="featured.css?v=cinema14f">
   <link rel="stylesheet" href="hero.css?v=helmet1">
   <link rel="stylesheet" href="navigation.css?v=helmet1">
@@ -21,7 +21,7 @@
   <script defer src="depth.js?v=withdraw1"></script>
   <script defer src="project.js?v=projects15a"></script>
   <script defer src="detail-body.js?v=projects15a"></script>
-  <script defer src="tour.js?v=panorama15"></script>
+  <script defer src="tour.js?v=reel16"></script>
   <script defer src="sound.js?v=dec14e"></script>
   <link rel="stylesheet" href="interior.css?v=panorama15">
   <link rel="stylesheet" href="project.css?v=projects15a">
@@ -209,13 +209,10 @@
       <button id="forward"></button>
     </div>
   </dialog>
-  <aside id="reel-player" class="floating-reel" aria-label="Showreel player" hidden>
-    <div class="floating-reel__bar">
-      <button id="reel-handle" aria-label="Move showreel player; use arrow keys" title="Drag, or use arrow keys to move"><span aria-hidden="true">⠿</span> Showreel</button>
-      <button id="reel-close" aria-label="Close showreel"><span aria-hidden="true">×</span></button>
-    </div>
+  <div id="reel-player" role="dialog" aria-modal="true" aria-label="Showreel player" hidden>
+    <button id="reel-close" aria-label="Close showreel"><span aria-hidden="true">×</span></button>
     <video src="showreel.mp4" data-poster="media/reel.jpg" controls playsinline preload="none" aria-label="Martijn Coenen, original showreel"></video>
-  </aside>
+  </div>
   <aside id="score-player" class="floating-reel" popover aria-label="Minari soundtrack">
     <div class="floating-reel__bar">
       <a href="https://www.youtube.com/watch?v=mbm3Llu2114" target="_blank" rel="noopener">Emile Mosseri on YouTube</a>

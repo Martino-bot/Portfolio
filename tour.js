@@ -699,44 +699,26 @@ if (scorePlayer?.showPopover && location.protocol !== 'file:') {
 }
 const reelPlayer = document.querySelector('#reel-player');
 const reelVideo = reelPlayer.querySelector('video');
-const reelHandle = document.querySelector('#reel-handle');
-let reelOpener, reelReturn, reelDrag, reelDismissPoint;
-function placeReel(left,top) {
-  const box=reelPlayer.getBoundingClientRect();
-  Object.assign(reelPlayer.style,{left:Math.max(8,Math.min(innerWidth-box.width-8,left))+'px',
-    top:Math.max(8,Math.min(innerHeight-box.height-8,top))+'px',right:'auto',bottom:'auto'});
+let reelOpener, reelReturn, reelDismissPoint;
+function setReelOpen(open) {
+  reelPlayer.hidden=!open;
+  document.querySelectorAll('body > :is(.skip, header, main, footer, #sound-switch)').forEach(el => el.inert=open);
 }
-reelHandle.addEventListener('pointerdown',event => {
-  if (event.button !== 0) return;
-  const box=reelPlayer.getBoundingClientRect();
-  reelDrag={x:event.clientX-box.left,y:event.clientY-box.top};
-  reelHandle.setPointerCapture(event.pointerId);
-});
-reelHandle.addEventListener('pointermove',event => {
-  if (reelDrag) placeReel(event.clientX-reelDrag.x,event.clientY-reelDrag.y);
-});
-for (const name of ['pointerup','pointercancel','lostpointercapture']) reelHandle.addEventListener(name,() => { reelDrag=null });
-reelHandle.addEventListener('keydown',event => {
-  const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
-  if (!direction) return;
-  event.preventDefault();
-  const box=reelPlayer.getBoundingClientRect(), step=event.shiftKey ? 80 : 24;
-  placeReel(box.left+direction[0]*step,box.top+direction[1]*step);
-});
-addEventListener('resize',() => {
-  if (!reelPlayer.hidden) { const box=reelPlayer.getBoundingClientRect(); placeReel(box.left,box.top) }
-});
 function closeReel(restoreFocus=true) {
   if (reelPlayer.hidden) return;
   const point={x:scrollX,y:scrollY};
   reelVideo.pause();
-  reelPlayer.hidden=true;
-  reelDrag=null;
+  reelPlayer.removeEventListener('fullscreenchange',onReelFullscreenChange);
+  const exiting = document.fullscreenElement === reelPlayer && document.exitFullscreen().catch(() => {});
+  setReelOpen(false);
   if (restoreFocus) {
-    reelOpener?.focus({preventScroll:true});
-    requestAnimationFrame(() => {
-      if (reelPlayer.hidden && !dialog.open) scrollTo({left:point.x,top:point.y,behavior:'instant'});
-    });
+    const restore = () => {
+      if (!reelPlayer.hidden || dialog.open) return;
+      reelOpener?.focus({preventScroll:true});
+      scrollTo({left:point.x,top:point.y,behavior:'instant'});
+    };
+    if (exiting) exiting.then(restore);
+    else requestAnimationFrame(restore);
   }
 }
 function openReel(fromHistory=false) {
@@ -752,12 +734,14 @@ function openReel(fromHistory=false) {
   }
   active='reel';
   if (!reelVideo.hasAttribute('poster')) reelVideo.poster=reelVideo.dataset.poster;
-  reelPlayer.hidden=false;
-  const box=reelPlayer.getBoundingClientRect();
-  placeReel(box.left,box.top);
+  setReelOpen(true);
   document.querySelector('#reel-close').focus({preventScroll:true});
-  // Only an explicit click starts sound. History and direct URLs expose controls.
-  if (!fromHistory && navigator.userActivation.isActive) reelVideo.play().catch(() => {});
+  // Start playback before fullscreen consumes the click's user activation.
+  if (!fromHistory && navigator.userActivation.isActive) {
+    reelVideo.play().catch(() => {});
+    reelPlayer.addEventListener('fullscreenchange',onReelFullscreenChange);
+    reelPlayer.requestFullscreen?.().catch(() => {});
+  }
 }
 function dismissReel() {
   reelDismissPoint={x:scrollX,y:scrollY};
@@ -765,12 +749,15 @@ function dismissReel() {
   if (location.hash === '#reel') history.back();
 }
 document.querySelector('#reel-close').onclick=dismissReel;
+function onReelFullscreenChange(event) {
+  if (event.target === reelPlayer && !document.fullscreenElement) dismissReel();
+}
 reelVideo.addEventListener('pause',() => {
   delete document.documentElement.dataset.reelPlaying;
   document.dispatchEvent(new Event('reelplaybackchange'));
 });
 document.addEventListener('keydown',event => {
-  if (event.key === 'Escape' && !reelPlayer.hidden && !dialog.open && !document.fullscreenElement) {
+  if (event.key === 'Escape' && !reelPlayer.hidden && !dialog.open && document.fullscreenElement !== reelVideo) {
     event.preventDefault();
     dismissReel();
   }
@@ -805,7 +792,6 @@ async function openProject(id, ids, fromHistory = false) {
   if (!item && !film) return;
   const replacingReel = !reelPlayer.hidden;
   if (replacingReel) {
-    // The floating reel leaves the page usable; return to the new project trigger.
     returnPoint=fromHistory ? (history.state?.portfolioProject || reelReturn) : {x:scrollX,y:scrollY,ids};
     opener=fromHistory ? reelOpener : document.activeElement;
     closeReel(false);

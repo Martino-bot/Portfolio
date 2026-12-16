@@ -1,3 +1,35 @@
+.brand-credits {
+  position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6vw; padding-block:clamp(76px,8vw,150px) clamp(48px,5vw,96px);
+}
+.brand-credits > div {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); place-items:center;
+  row-gap:clamp(20px,2vw,36px); max-width:790px; width:100%; justify-self:center;
+}
+.brand-credits h2 {
+  grid-column:1/-1; font-size:clamp(14px,1vw,18px); font-weight:400; letter-spacing:0;
+  line-height:1.4; color:#e4e6ea; text-shadow:0 1px 5px #000b;
+}
+.brand-credits img { display:block; width:52%; height:auto; filter:brightness(0) invert(1); opacity:.82 }
+.brand-credits img[alt="Aston Martin"] { width:80% }
+.brand-credits img[alt="Prime Video"] { width:63%; margin-top:5% }
+.brand-credits img[alt="The North Face"] { width:43% }
+.brand-credits img[alt="Philips"] { width:56% }
+@media (max-width:760px) {
+  .brand-credits { grid-template-columns:1fr; gap:44px; padding-block:68px 36px }
+  .brand-credits > div { max-width:510px }
+  .brand-credits img { width:61% }
+  .brand-credits img[alt="Aston Martin"] { width:92% }
+  .brand-credits img[alt="Prime Video"] { width:74% }
+  .brand-credits img[alt="The North Face"] { width:50% }
+  .brand-credits img[alt="Philips"] { width:65% }
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .brand-credits > div { animation:credits-in linear both; animation-timeline:view(); animation-range:entry 0% entry 90% }
+    @keyframes credits-in { from { opacity:0; transform:translateY(8px) } }
+  }
+}
 #featured-films { overflow:clip; --feature-space:clamp(16px,2vw,40px) }
 .home-scene {
   --art-height:1.04; --art-focus:.5; --art-x:.5; --art-y:.5;
@@ -35,7 +67,7 @@
 #featured-films .home-scene[data-project="red-tape"] { --art-height:1.2; --art-x:.705; --art-y:.57 }
 #featured-films .home-scene[data-project="vermeer"] { --art-focus:.55; --art-x:.68; --art-y:.55; --art-height:1.1 }
 #featured-films .home-scene[data-project="vermeer"] h2 { font-size:11.5vw }
-#featured-films :is(#campaign,#production) { margin-top:clamp(90px,10vw,170px) }
+#featured-films #production { margin-top:clamp(90px,10vw,170px) }
 .film-feature { padding:clamp(90px,10vw,170px) 0 0 }
 .film-feature { margin-inline:var(--gutter) }
 .master-film .cut { margin:0 }
@@ -121,10 +153,16 @@
   .car-work .motion { font-size:12px; padding:6px 12px }
 }
 #campaign .campaign-copy p { margin-block:24px 28px; color:var(--sub); line-height:1.45; letter-spacing:0; text-wrap:pretty }
-#campaign .results { grid-template-columns:1.12fr 1fr; gap:22px 14px }
-#campaign .results dd { font-size:clamp(20px,2.7vw,52px) }
+#campaign .campaign-copy { container-type:inline-size }
+#campaign .results { grid-template-columns:repeat(3,max-content); justify-content:space-between; gap:0 }
+#campaign .results dd { font-size:clamp(18px,6.35cqw,52px) }
 #campaign .results dt { font-size:13px }
 #campaign .over::after { content:"+" }
+.campaign-quote { margin:clamp(24px,2.3vw,42px) 0 0 }
+.campaign-quote blockquote { margin:0; font-size:clamp(26px,7cqw,52px); letter-spacing:-.04em; line-height:1.08; text-wrap:balance }
+.campaign-quote figcaption { margin-top:10px; font-size:14px; color:var(--sub) }
+.campaign-quote a { color:var(--ink); text-underline-offset:3px; padding-block:6px }
+.campaign-quote a:hover { text-decoration-thickness:2px }
 #featured-films .results div { animation:none }
 #production .film-intro { margin-block:var(--feature-space) 32px }
 #production .film-intro__copy { display:flex; align-items:center; justify-content:space-between; gap:24px; width:100% }
@@ -160,14 +198,17 @@
   .film-feature__pictures { grid-template-columns:1fr }
   #featured-films #campaign { display:flex; flex-direction:column; align-items:stretch; gap:16px }
   #campaign .campaign-copy p { margin-block:0 24px }
-  #campaign .results { margin-bottom:8px; gap:12px }
-  #campaign .results dd { font-size:clamp(21px,6.45vw,45px) }
+  #campaign .results { margin-bottom:8px }
   #campaign .results dt { font-size:12px }
   #production .film-intro { display:block; margin-bottom:32px }
   #production .film-intro__copy { display:block; width:auto; margin-top:24px }
   #production .film-intro__copy > a { margin-top:16px }
   #production .film-intro__copy > .film-actions { margin-top:16px }
   #production .film-intro p { margin:0 }
+}
+@media (max-width:420px) {
+  .film-feature__heading { font-size:13px; gap:12px; text-wrap:balance }
+  .film-feature__heading > :last-child:not(:first-child) { flex-shrink:1 }
 }
 @media (prefers-reduced-motion:reduce) { .film-feature *, .film-feature *::before, .film-feature *::after { transition:none!important } }
 @media (prefers-reduced-motion:reduce) { #featured-films .home-scene > :is(img,canvas,.scene-plate,.scene-fallback) { transition:none } }

@@ -1,8 +1,10 @@
 /* A common camera, fixed typography and the same dark ground through the story. */
 dialog.project-page {background:#080909;--paper:#080909;scrollbar-color:#555 transparent}
 .project-page .detail-bar {position:sticky;pointer-events:none;z-index:10}
-.project-page #close {pointer-events:auto;background:rgba(7,9,10,.66);backdrop-filter:blur(14px);border:1px solid #ffffff36;transition:background .22s}
+.project-page #close {pointer-events:auto;background:rgba(7,9,10,.55);backdrop-filter:blur(14px);transition:background .22s}
 .project-page #close:hover {background:#151616;text-decoration:none}
+.project-page #close:focus-visible {outline-color:transparent;background:rgba(48,48,48,.8)}
+.project-page #close:focus-visible span {transform:scale(1.35)}
 .project-page .scene {
   height:clamp(470px,74svh,64vw);background:#080909;display:flex;
   flex-direction:column;justify-content:flex-end;align-items:flex-start;

@@ -180,6 +180,56 @@ hero.onpointermove = event => {
 };
 hero.onpointerleave = () => { pointerX=0; pointerY=0 };
 
+// Composite the two halves on the GPU. Keep the 2D path for unsupported devices.
+function pearlRenderer(width,height) {
+  const canvas = Object.assign(document.createElement('canvas'), {width,height});
+  const gl = canvas.getContext('webgl2',{antialias:false,depth:false,preserveDrawingBuffer:true});
+  if (!gl) return null;
+  const program = gl.createProgram();
+  function attach(type,code) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader,code);
+    gl.compileShader(shader);
+    gl.attachShader(program,shader);
+    gl.deleteShader(shader);
+  }
+  attach(gl.VERTEX_SHADER, `#version 300 es
+    out vec2 uv;
+    void main() {
+      vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+      uv = vec2(p.x * .5, 1. - p.y);
+      gl_Position = vec4(p * 2. - 1., 0., 1.);
+    }`);
+  attach(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float;
+    uniform sampler2D film;
+    in vec2 uv;
+    out vec4 pixel;
+    void main() {
+      vec3 rgb = texture(film,uv).rgb;
+      float matte = texture(film,uv + vec2(.5,0.)).r;
+      // Correct decoders that expose studio-range values, including the clear corner.
+      if (texelFetch(film,ivec2(960,0),0).r > .04) {
+        matte = clamp((matte * 255. - 16.) / 219.,0.,1.);
+        rgb = clamp((rgb * 255. - 16.) / 219.,0.,1.);
+      }
+      pixel = vec4(rgb * matte,matte);
+    }`);
+  gl.linkProgram(program);
+  const dispose = () => gl.getExtension('WEBGL_lose_context')?.loseContext();
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) { dispose(); return null; }
+  gl.useProgram(program);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  return {canvas, dispose, draw(video) {
+    if (gl.isContextLost()) return false;
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    return true;
+  }};
+}
+
 // The two halves of one silent video keep the portrait and its matte in sync.
 // Leave the existing photograph in place until the first frame is ready.
 function revealPearl(scene) {
@@ -191,7 +241,6 @@ function revealPearl(scene) {
   video.preload = 'auto';
   // WebKit needs a laid-out decoder at the encoded size for canvas sampling.
   video.className = 'pearl-source';
-  if (pearlPhone) Object.assign(video.style, {width:'896px', height:'504px'});
   video.setAttribute('aria-hidden','true');
   const playButton = scene.querySelector('.motion');
   const layer = document.createElement('span');
@@ -202,9 +251,9 @@ function revealPearl(scene) {
   const buffer = document.createElement('canvas');
   const source = buffer.getContext('2d',{willReadFrequently:true});
   if (!ctx || !source) return;
-  const scale = Math.min(pearlPhone ? .7 : 1, Math.max(480,scene.clientHeight * 1.26 * devicePixelRatio) / 720);
-  canvas.width = Math.round(640 * scale);
-  canvas.height = Math.round(720 * scale);
+  // The full 960 × 1080 colour and alpha planes are identical on every screen.
+  canvas.width = 960;
+  canvas.height = 1080;
   buffer.width = canvas.width * 2;
   buffer.height = canvas.height;
   layer.append(canvas);
@@ -216,10 +265,28 @@ function revealPearl(scene) {
     scene.append(layer);
   };
   poster.fetchPriority = 'high';
-  poster.src = 'media/features/vermeer-portrait.webp?v=turn16';
+  poster.src = 'media/features/vermeer-opening.webp';
+  const hold = new Image(), fabric = new Image();
+  fabric.className = 'pearl-fabric';
+  fabric.alt = '';
+  video.addEventListener('playing', () => {
+    hold.src = 'media/features/vermeer-hold.webp';
+    fabric.src = 'media/features/vermeer-fabric.webp';
+  }, {once:true});
   scene.append(video);
-  let visible = false;
+  let visible = false, finished = false, renderer;
+  function showFrame(frame) {
+    if (!layer.isConnected) scene.append(layer);
+    if (!frame.isConnected) layer.querySelector('canvas').replaceWith(frame);
+    if (!video.ended) video.requestVideoFrameCallback?.(paint);
+  }
   function paint() {
+    if (finished) return;
+    if (renderer === undefined) renderer = pearlRenderer(canvas.width,canvas.height);
+    if (renderer && renderer.draw(video)) {
+      showFrame(renderer.canvas);
+      return;
+    }
     const {width:w, height:h} = canvas;
     // Sample both planes in one readback, then only present the colour half.
     source.drawImage(video,0,0,2*w,h);
@@ -233,15 +300,34 @@ function revealPearl(scene) {
       for (let i=row; i<row+stride; i+=4) pixels[i+3] = (pixels[i+stride]-black)*gain;
     }
     ctx.putImageData(frame,0,0,0,0,w,h);
-    if (!layer.isConnected) scene.append(layer);
-    if (!video.ended) video.requestVideoFrameCallback?.(paint);
+    showFrame(canvas);
   }
-  playButton.onclick = sync;
+  // Wait for a safe lead on a cold connection. If the browser limits preloading,
+  // let play() start the transfer and handle any autoplay restriction normally.
+  let ready = false;
+  function checkBuffer() {
+    if (ready || !video.duration) return;
+    // Some WebKit decoders report enough data but expose no time ranges.
+    if (!video.buffered.length && video.readyState < video.HAVE_ENOUGH_DATA) return;
+    const buffered = video.buffered.length ? video.buffered.end(0) : video.duration;
+    if (buffered < video.duration - .08 && video.networkState === video.NETWORK_LOADING) {
+      const elapsed = (performance.now() - requested) / 1000;
+      if (buffered < .6 || buffered / elapsed * (video.duration - .65) < video.duration - buffered) return;
+    }
+    ready = true;
+    sync();
+  }
+  video.addEventListener('progress',checkBuffer);
+  video.addEventListener('canplaythrough',checkBuffer);
+  video.addEventListener('suspend', () => { if (!ready) sync(); });
+  playButton.onclick = () => { ready = true; sync(); };
   function sync() {
     playButton.hidden = true;
-    if (video.ended || video.error) return;
+    if (finished || video.ended || video.error) return;
     if (visible && !document.hidden && !dialog.open && !reduceMotion &&
         document.documentElement.dataset.reelPlaying !== 'true') {
+      if (!ready && video.networkState === video.NETWORK_LOADING) return;
+      ready = true;
       video.play().catch(error => {
         if (error.name === 'NotAllowedError' && visible && video.paused && !reduceMotion && !video.error) {
           playButton.hidden = false;
@@ -249,11 +335,21 @@ function revealPearl(scene) {
       });
     } else video.pause();
   }
-  // Capture the last pose even if a busy browser skipped its presentation callback.
-  video.onended = () => { if (video.readyState >= 2) paint(); };
-  if (video.requestVideoFrameCallback) {
+  // Hold the original last pose. Only the garment beneath it changes in the light.
+  video.onended = () => {
     if (video.readyState >= 2) paint();
-    else video.onloadeddata = paint;
+    finished = true;
+    const pose = hold.decode().then(() => {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(hold,0,0);
+      if (renderer?.canvas.isConnected) renderer.canvas.replaceWith(canvas);
+      renderer?.dispose();
+      renderer = null;
+    }).catch(() => {}); // The last video frame is already in place.
+    Promise.all([pose,fabric.decode()]).then(() => layer.prepend(fabric)).catch(() => {});
+  };
+  if (video.requestVideoFrameCallback) {
+    video.addEventListener('playing',paint,{once:true});
   } else {
     // Before playback, older WebKit can return an empty frame. Keep the poster until playing.
     let tick, last = -1;
@@ -277,7 +373,9 @@ function revealPearl(scene) {
   document.addEventListener('visibilitychange',sync);
   document.addEventListener('reelplaybackchange',sync);
   new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
+  const requested = video.src ? 0 : performance.now();
   if (!video.src || video.error) video.src = pearlClip;
+  checkBuffer();
 }
 
 // Buffer this one-shot portrait while the visitor approaches the preceding films.
@@ -287,8 +385,10 @@ if (pearlScene) {
     if (!entry.isIntersecting) return;
     approach.disconnect();
     revealPearl(pearlScene);
-  }, {rootMargin:'2600px 0px'});
-  approach.observe(pearlScene);
+  }, {rootMargin:'0px 0px 5200px'});
+  const watch = () => approach.observe(pearlScene);
+  if (scrollY || location.hash === '#vermeer-motion') watch();
+  else window.addEventListener('scroll', watch, {once:true, passive:true});
 }
 
 // Reserve the artwork's footprint in HTML, then load only nearby scenes.
@@ -454,6 +554,30 @@ for (const group of document.querySelectorAll('.cut')) {
     visible = entry.isIntersecting;
     updatePlayback();
   }).observe(group);
+  // A paused preview may keep downloading its whole file. Free that bandwidth
+  // for the turn, then restore its original source and time on the way back.
+  if (pearlScene && allowAutoplay) {
+    const suspended = new Map();
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (!suspended.size) return;
+        for (const [clip, {src,time}] of suspended) {
+          clip.preload = 'auto';
+          clip.src = src;
+          if (time) clip.currentTime = time;
+        }
+        suspended.clear();
+        if (canPlay()) updatePlayback();
+      } else if (entry.boundingClientRect.bottom < 0 && pearlScene.querySelector('.pearl-source')?.networkState === HTMLMediaElement.NETWORK_LOADING) {
+        for (const clip of videos) {
+          if (!clip.paused || clip.networkState !== HTMLMediaElement.NETWORK_LOADING || !clip.src) continue;
+          suspended.set(clip, {src:clip.src,time:clip.currentTime});
+          clip.removeAttribute('src');
+          clip.load();
+        }
+      }
+    }, {rootMargin:'320px 0px 0px'}).observe(group);
+  }
   document.addEventListener('visibilitychange',updatePlayback);
   document.addEventListener('reelplaybackchange',updatePlayback);
   new MutationObserver(updatePlayback).observe(dialog, {attributes:true, attributeFilter:['open']});

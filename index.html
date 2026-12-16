@@ -15,11 +15,7 @@
         document.documentElement.style.removeProperty('scroll-behavior');
       }), {once:true});
     }
-    const pearlPhone = Math.min(screen.width, innerWidth) <= 500;
-    const pearlClip = pearlPhone
-      ? 'media/features/vermeer-portrait-mobile.mp4?v=mobile16'
-      : 'media/features/vermeer-portrait.mp4?v=fast16';
-    // A direct visit has no scroll time in which to buffer the portrait.
+    const pearlClip = 'media/features/vermeer-turn.mp4';
     if (location.hash === '#vermeer-motion' && location.protocol !== 'file:' &&
         !navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const pearlPreload = window.pearlPreload = document.createElement('video');
@@ -38,12 +34,12 @@
   <link rel="stylesheet" href="sound.css?v=dec14e">
   <script defer src="gallery.js?v=dec14d"></script>
   <script defer src="projects.js?v=dec14d"></script>
-  <link rel="stylesheet" href="cinematography.css?v=stream16">
+  <link rel="stylesheet" href="cinematography.css?v=pearl18">
   <script defer src="scenery.js?v=stream16"></script>
   <script defer src="depth.js?v=withdraw1"></script>
   <script defer src="project.js?v=projects15a"></script>
   <script defer src="detail-body.js?v=projects15a"></script>
-  <script defer src="tour.js?v=controls17"></script>
+  <script defer src="tour.js?v=pearl18"></script>
   <script defer src="sound.js?v=dec14e"></script>
   <link rel="stylesheet" href="interior.css?v=panorama15">
   <link rel="stylesheet" href="project.css?v=close16">

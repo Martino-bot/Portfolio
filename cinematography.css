@@ -707,7 +707,7 @@ html[data-background=cinematic] {overflow-x:clip}
 
 /* Anchor the frame to the end of the live word, even if the font changes. */
 #vermeer-motion .pearl-source {
-  position:absolute; inset:0 auto auto 0; width:1280px; height:720px; max-width:none;
+  position:absolute; inset:0 auto auto 0; width:1920px; height:1080px; max-width:none;
   opacity:0; pointer-events:none; clip-path:inset(100%);
 }
 .pearl-portrait { display:none }
@@ -719,17 +719,37 @@ html[data-background=cinematic] {overflow-x:clip}
     height:100%; pointer-events:none; z-index:1;
     translate:var(--pass-x) var(--pass-y);
   }
-  .pearl-portrait canvas {
+  .pearl-portrait canvas, .pearl-portrait .pearl-fabric {
     display:block; position:absolute; top:-5%; left:0; height:126%; width:auto;
-    translate:-20% 0;
-    mask-image:linear-gradient(black 80%,#000c 88%,transparent 100%);
+    max-width:none; translate:-20% 0;
+  }
+  .pearl-portrait canvas {
+    mask-image:linear-gradient(black 73.89%,rgb(0 0 0 / .97) 77.41%,rgb(0 0 0 / .83) 81.2%,
+      rgb(0 0 0 / .38) 87.22%,rgb(0 0 0 / .06) 94.44%,transparent 100%);
+  }
+  .pearl-portrait .pearl-fabric {
+    height:224%;
+    animation:pearl-shadow 1.71s .16s backwards, pearl-light 2.46s .7s backwards;
+    animation-timing-function:cubic-bezier(.33333,0,.66667,1);
+  }
+  #vermeer-motion:has(.pearl-portrait) .film-feature__tableaux {
+    margin-top:clamp(88px,11vw,224px);
   }
 }
 @media (max-width:700px) and (prefers-reduced-motion:no-preference) {
   [data-background=cinematic] #vermeer-motion .home-scene:has(.pearl-portrait) {
     align-items:center; padding-bottom:0;
   }
-  .pearl-portrait canvas { top:4%; height:110%; translate:-19% 0 }
+  .pearl-portrait canvas, .pearl-portrait .pearl-fabric { top:4%; height:110%; translate:-19% 0 }
+  .pearl-portrait .pearl-fabric { height:195.55556% }
+  #vermeer-motion:has(.pearl-portrait) .film-feature__tableaux {
+    margin-top:clamp(66px,24vw,117px);
+  }
+}
+@keyframes pearl-shadow { from { opacity:0 } to { opacity:1 } }
+@keyframes pearl-light {
+  from { filter:brightness(.185) contrast(.922) }
+  to { filter:brightness(1) contrast(1) }
 }
 
 /* Only defer paint. The original positions and scroll distances must stay fixed. */

@@ -1,0 +1,59 @@
+/* Tungsten. Keep the grade of the films and stills intact. */
+:root {
+  --petrol: #061f22;
+  --steel: #18505a;
+  --amber: #ffc26b;
+  --cream: #fff5e1;
+  --on-amber: #121415;
+  --ink: var(--cream);
+  --sub: #d7d3c2;
+  --paper: var(--petrol);
+}
+
+/* The first two stops divide the field at 1/φ and 1 − 1/φ⁴. */
+.env-opening {
+  background: var(--petrol);
+  background-image: linear-gradient(116deg,
+    var(--petrol) 0% 61.8034%, var(--steel) 85.4102%,
+    color-mix(in srgb, var(--steel), var(--amber) 14.5898%));
+  background-size: 100% 122%;
+}
+.env-opening::before {
+  opacity: .13;
+  mix-blend-mode: luminosity;
+  mask-image: linear-gradient(black,transparent 122%);
+}
+.env-coenenvideo {
+  mask-image: linear-gradient(transparent calc(var(--mix) - 65px),black calc(var(--mix) + 55px));
+}
+[data-background=cinematic] .hero-atmosphere.layered::before {
+  background: var(--studio-ceiling) center 48% / cover no-repeat;
+  opacity: .65;
+  mix-blend-mode: screen;
+}
+[data-background=cinematic] .hero-atmosphere .layer-front { filter: brightness(1.33) }
+[data-background=cinematic] #selected small, .brand-credits h2 { color: #d7d3c2 }
+.env-index { background: linear-gradient(165deg,#0c1115,var(--petrol) 61.8034%,#080e11) }
+.env-forest {
+  background: linear-gradient(140deg,#061f22d1,#061f22ab),var(--zweden) center/cover;
+}
+
+body > header nav { color: #fff; text-shadow: 0 1px 5px #000,0 1px 15px #000b }
+body > header nav :is(.contact-link,[aria-current],a:hover,summary:hover),
+.filters button[aria-pressed], #selected a:hover span, .foot a:hover {
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 2px;
+}
+#reel-link, .watch, #sound-switch[aria-pressed=true] {
+  background: var(--amber);
+  color: var(--on-amber);
+  text-shadow: none;
+}
+#reel-link span { opacity: .86 }
+.watch span { color: #443019 }
+#reel-link:hover, .watch:hover { background: #ffd499 }
+.email, .filters [aria-pressed=true] { color: var(--amber) }
+.frame .ai-title h1, .frame .film-title h2 { color: var(--cream) }
+#film .frame { background-color: var(--petrol) }
+#sound-switch { background: var(--petrol); border-color: #fff5e161; color: var(--cream) }
+:focus-visible { outline-color: var(--amber) }

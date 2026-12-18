@@ -117,7 +117,7 @@ async function loadBackground() {
       layer.setAttribute('aria-hidden','true');
       const image = new Image();
       image.alt = '';
-      image.fetchPriority = 'low';
+      image.fetchPriority = document.documentElement.hasAttribute('data-opening') ? 'high' : 'low';
       image.draggable = false;
       const src = `media/layers/helmet-${name}.webp`;
       image.sizes = '(max-width:760px) 183vw, 94vw';
@@ -144,6 +144,7 @@ loadBackground();
 function moveHero(now) {
   if (reduceMotion || !heroVisible || document.hidden || dialog.open) return;
   heroFrame = requestAnimationFrame(moveHero);
+  if (document.documentElement.hasAttribute('data-opening')) { heroPrevious = now; return }
   const delta = Math.min(50,Math.max(0,now-heroPrevious));
   const ease = 1-Math.exp(-delta*.00316);
   heroTime += delta*.001;

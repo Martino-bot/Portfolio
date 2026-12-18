@@ -6,6 +6,38 @@
   <title>Martijn Coenen | Documentary, fiction &amp; social campaigns</title>
   <meta name="description" content="Martijn Coenen’s films and social campaigns. A documentary about my grandparents, a tense lunch in Le Mécène, stop-motion edits, and the work behind each one.">
   <meta property="og:image" content="https://martijncoenen.be/media/vermeer.jpg">
+  <style>
+    :root:not(:has(dialog[open])) { scrollbar-gutter:auto }
+    html[data-opening="pending"]::after, #opening {
+      content:""; position:fixed; inset:0; width:100vw; z-index:1000; background:#000; overflow:hidden; pointer-events:none;
+    }
+    .hero-atmosphere h1 span, #selected img { animation:none !important }
+    html[data-opening] .brand-credits > div { animation:none !important }
+  </style>
+  <script>
+    // Cover the very first paint. Leave deep links, history and reduced motion alone.
+    const stopOpening = (() => {
+      const root = document.documentElement;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      if (location.hash || reduced.matches || navigator.connection?.saveData ||
+          performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+      const controller = new AbortController();
+      const options = {capture:true, passive:true, signal:controller.signal};
+      const stop = () => {
+        controller.abort();
+        root.removeAttribute('data-opening');
+        document.getElementById('opening')?.remove();
+      };
+      for (const event of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide','scroll']) {
+        addEventListener(event,stop,options);
+      }
+      reduced.addEventListener('change',stop,options);
+      root.dataset.opening = 'pending';
+      // A slow or failed script or image can never leave a black homepage.
+      setTimeout(() => { if (root.dataset.opening === 'pending') stop() }, 2800);
+      return stop;
+    })();
+  </script>
   <script>
     if ('IntersectionObserver' in window) document.documentElement.classList.add('defer-scenes');
     // Opening a shared section should not play every video on the way down.
@@ -39,7 +71,7 @@
   <script defer src="depth.js?v=withdraw1"></script>
   <script defer src="project.js?v=projects15a"></script>
   <script defer src="detail-body.js?v=projects15a"></script>
-  <script defer src="tour.js?v=counts20"></script>
+  <script defer src="tour.js?v=light1"></script>
   <script defer src="sound.js?v=dec14e"></script>
   <link rel="stylesheet" href="interior.css?v=panorama15">
   <link rel="stylesheet" href="project.css?v=close16">
@@ -47,6 +79,8 @@
   <link rel="stylesheet" href="art-direction.css?v=projects15a">
   <link rel="stylesheet" href="detail-body.css?v=projects15a">
   <link rel="stylesheet" href="work.css?v=projects15a">
+  <link rel="stylesheet" href="tungsten.css?v=1">
+  <script defer src="opening.js?v=1"></script>
 </head>
 <body id="top">
   <a class="skip" href="#work">Skip to work</a>

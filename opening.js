@@ -1,4 +1,4 @@
-// Backlight the existing homepage, then dissolve the whole foreground in one pass.
+// Soft trail. Let the moving light reveal the page before colour fades in.
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -9,7 +9,14 @@
   opening.setAttribute('aria-hidden','true');
   opening.inert = true;
   // Keep the decorative copies out of the site's selectors and tab order.
-  const scene = opening.attachShadow({mode:'closed'});
+  const shadow = opening.attachShadow({mode:'closed'});
+  const scene = document.createElement('div');
+  scene.style.cssText = 'position:absolute;inset:0;background:#000;overflow:hidden';
+  shadow.append(scene);
+  // Grade only the page behind the scene. Removing the overlay restores it at once.
+  opening.style.background = 'transparent';
+  const grade = 'backdropFilter' in opening.style ? 'backdropFilter' : 'webkitBackdropFilter';
+  const canFollow = CSS.supports('mask-composite','intersect');
   function plane(tag, styles = '') {
     const node = document.createElement(tag);
     node.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:hidden;' + styles;
@@ -109,6 +116,35 @@
    const [a,b]=geometry.path;
    return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
   }
+  function smooth(value) {
+    const t = Math.min(1,Math.max(0,value));
+    return t*t*(3-2*t);
+  }
+  function followLight(ms,head) {
+    const {path:[a,b],w,h} = geometry;
+    const length = Math.hypot(b.x-a.x,b.y-a.y);
+    const diagonal = Math.hypot(w,h);
+    const distance = (head.x*(b.x-a.x)+head.y*(b.y-a.y))/length;
+    const edge = distance + diagonal*smooth((ms-650)/730);
+    // Keep the tip bright and at least 44% of the silhouette until the slow fade.
+    const masks = [
+      `linear-gradient(123.896deg,rgba(0,0,0,.44) ${edge-diagonal*.11}px,black ${edge+1}px)`
+    ];
+    for (let i=0; i<8; i++) {
+      const t = i/8;
+      // Invert the travel easing to light each spot only after the star passes.
+      const age = ms-120-860*(1-Math.sqrt(1-t));
+      if (age<=0) break;
+      const {x,y} = point(t);
+      const strength = .72*smooth(age/410);
+      const radius = diagonal*(.04+age*.00058);
+      masks.push(`radial-gradient(circle ${radius}px at ${x}px ${y}px,
+        rgba(0,0,0,${1-.98*strength}) 0%,rgba(0,0,0,${1-.74*strength}) 36%,
+        rgba(0,0,0,${1-.2*strength}) 72%,black 100%)`);
+    }
+    scene.style.maskImage = masks.length>1 ? masks.join(',') : 'none';
+    scene.style.maskComposite = 'add' + ',intersect'.repeat(masks.length-1);
+  }
   // One strip, clipped at the moving tip. Its wake is at full length from
   // the first visible frame. Only the leading edge and its halo move.
   function drawRay(){
@@ -140,24 +176,23 @@
    ctx.fillStyle=tip;ctx.fillRect(-r,-r,r*2,r*2);
    ctx.restore();
   }
-  function render(){
+  function render(ms){
    if(!geometry)return;
    const {w:W,h:H}=geometry;ctx.clearRect(0,0,W,H);
-   // Keep the loaded page intact below one opaque, backlit foreground.
-   // Its single fade blends every image and glyph into the final page together.
-   opening.style.opacity=state.darkness;
-   opening.style.visibility=state.darkness>0?'visible':'hidden';
-   if(state.darkness===0)return;
-   room.style.opacity=Math.min(1,state.travel*1.35);
+   scene.style.opacity=state.darkness;
+   opening.style[grade]='saturate('+(.12+.88*(1-state.darkness)**2)+')';
+   room.style.opacity=Math.min(1,state.travel*1.35)*.76;
    const {heroBottom}=geometry;
    const head=point(state.travel),radius=Math.max(360,W*.67);
+   if(canFollow)followLight(ms,head);
    const light={x:head.x,y:head.y,radius,strength:state.glow};
    edge.style.opacity=light.strength;
    edge.style.maskImage='radial-gradient(circle '+radius+'px at '+head.x+'px '+head.y+'px,black 0%,#000a 20%,transparent 66%)';
    if(state.fill>.001){
+    ctx.save();ctx.globalAlpha=.7;
     const ambient=ctx.createRadialGradient(W*.43,heroBottom*.32,0,W*.43,heroBottom*.32,Math.max(W*.85,440));
     ambient.addColorStop(0,'rgba(78,133,145,'+(state.fill*.33)+')');ambient.addColorStop(.55,'rgba(43,98,108,'+(state.fill*.23)+')');ambient.addColorStop(1,'rgba(18,73,82,0)');
-    ctx.fillStyle=ambient;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=ambient;ctx.fillRect(0,0,W,H);ctx.restore();
    }
    if(state.glow>.001){
     const g=ctx.createRadialGradient(light.x,light.y,0,light.x,light.y,radius);
@@ -178,15 +213,14 @@
         resizePending = false;
       }
       const elapsed = now - start;
-      if (elapsed >= 1630) return stopOpening();
+      if (elapsed >= 2000) return stopOpening();
       const progress = (at, duration) => Math.min(1,Math.max(0,(elapsed-at)/duration));
       const wave = value => (1 + Math.cos(Math.PI*value)) / 2;
       state.travel = 1 - (1-progress(120,860))**2;
       state.glow = Math.sin(progress(200,500)*Math.PI/2) * wave(progress(850,800));
       state.fill = Math.sin(progress(180,340)*Math.PI/2) * wave(progress(900,800));
-      const fade = progress(1080,550);
-      state.darkness = fade < .5 ? 1 - 2*fade*fade : 2*(1-fade)**2;
-      render();
+      state.darkness = wave(progress(780,1220));
+      render(elapsed);
       requestAnimationFrame(tick);
     } catch { stopOpening() }
   }

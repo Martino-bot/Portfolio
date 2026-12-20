@@ -11,5 +11,24 @@ body > header nav { align-items:center }
 @media(max-width:365px) {
   body > header,body > header.site-header { font-size:12px; padding-inline:10px }
   body > header .home img { width:21px }
-  body > header .project-index summary { gap:4px }
+  body > header nav summary { gap:4px }
+}
+header nav details { position:relative }
+header nav summary { display:flex; align-items:center; gap:7px; min-height:44px; list-style:none; cursor:pointer; white-space:nowrap }
+header nav summary::-webkit-details-marker { display:none }
+header nav summary::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg) }
+header nav details[open] summary::after { transform:translateY(2px) rotate(225deg) }
+.chapters, .cv-menu-links {
+  position:absolute; top:calc(100% + 6px); display:grid; padding:8px;
+  max-height:calc(100svh - 88px); overflow:auto; overscroll-behavior:contain;
+  background:#101010; border:1px solid #333; border-radius:12px; box-shadow:0 16px 38px #0006;
+}
+.cv-menu-links { right:0; min-width:155px; font-size:max(14px,1em) }
+.chapters { left:-20px; min-width:245px }
+.chapters a, .cv-menu-links a { display:flex; align-items:center; padding:0 12px; color:#ddd; border-radius:6px }
+:is(.chapters,.cv-menu-links) a:is(:hover,:focus-visible) { background:#292929; color:white; text-decoration:none; outline-offset:-2px }
+@media(max-width:760px) {
+  header nav .project-index { position:static }
+  .chapters { inset:100% 0 auto; min-width:0; max-height:calc(100svh - 66px); border:0; border-top:1px solid #333; border-radius:0 0 14px 14px; padding:8px var(--gutter) 16px; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px }
+  .chapters a { padding:0; white-space:normal }
 }

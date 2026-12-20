@@ -9,10 +9,11 @@
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&amp;display=swap">
   <link rel="stylesheet" href="about.css?v=helmet1">
-  <link rel="stylesheet" href="navigation.css?v=helmet1">
+  <link rel="stylesheet" href="navigation.css?v=cv1">
   <link rel="stylesheet" href="sound.css?v=dec14e">
   <link rel="stylesheet" href="tungsten.css?v=1">
   <script defer src="sound.js?v=dec14e"></script>
+  <script defer src="navigation.js?v=cv1"></script>
 </head>
 <body id="top">
   <a class="skip" href="#about">Skip to about</a>
@@ -21,7 +22,13 @@
     <nav aria-label="Main">
       <a href="index.html#top">Work</a>
       <a href="ai.html">AI &amp; tech</a><a href="about.html" aria-current="page">About</a>
-      <a href="Martijn-Coenen-CV.pdf" target="_blank" rel="noopener">CV</a>
+      <details class="cv-menu">
+        <summary>CV</summary>
+        <div class="cv-menu-links">
+          <a href="Martijn-Coenen-CV.pdf" target="_blank" rel="noopener">Creative CV</a>
+          <a href="Martijn-Coenen-Technical-CV.pdf" target="_blank" rel="noopener">Technical CV</a>
+        </div>
+      </details>
       <a href="index.html#contact">Contact</a>
     </nav>
   </header>

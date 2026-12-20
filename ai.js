@@ -1,20 +1,3 @@
-const projectIndex = document.querySelector('.project-index');
-document.addEventListener('click', event => {
-  if (!projectIndex.open) return;
-  if (!projectIndex.contains(event.target) || event.target.closest('.chapters a')) {
-    projectIndex.open = false;
-  }
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && projectIndex.open) {
-    projectIndex.open = false;
-    projectIndex.querySelector('summary').focus();
-  }
-});
-document.addEventListener('focusin', event => {
-  if (!projectIndex.contains(event.target)) projectIndex.open = false;
-});
-
 const viewer = document.querySelector('#player');
 const closePlayer = viewer.querySelector('button');
 const player = document.querySelector('.frame video');

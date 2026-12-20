@@ -103,20 +103,7 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-height:500px){#player video{max-height:100dvh}}
 
 
-.project-index{position:relative}
-.project-index summary{display:flex;align-items:center;gap:7px;min-height:44px;list-style:none;cursor:pointer;white-space:nowrap}
-.project-index summary::-webkit-details-marker{display:none}
-.project-index summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
-.project-index[open] summary::after{transform:translateY(2px) rotate(225deg)}
-.chapters{position:absolute;top:calc(100% + 6px);left:-20px;display:grid;min-width:245px;max-height:calc(100svh - 88px);overflow:auto;overscroll-behavior:contain;background:#101010;border:1px solid #333;border-radius:12px;padding:8px;box-shadow:0 16px 38px #0006}
-.chapters a{padding:0 12px;color:#ddd;border-radius:6px}
-.chapters a:is(:hover,:focus-visible){background:#292929;color:white;text-decoration:none;outline-offset:-2px}
 .model-link:hover{color:white;text-decoration:underline}
-@media(max-width:760px){
-  .project-index{position:static}
-  .chapters{inset:100% 0 auto;min-width:0;max-height:calc(100svh - 66px);border:0;border-top:1px solid #333;border-radius:0 0 14px 14px;padding:8px var(--gutter) 16px;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
-  .chapters a{padding:0;white-space:normal}
-}
 #chargelink{--accent:#ffd149;margin-top:clamp(68px,9vw,160px)}
 .hub-lead{position:relative;display:flex;align-items:center;isolation:isolate;background:#000}
 .hub-art{width:67%;margin-left:auto;aspect-ratio:16/9;mask-image:linear-gradient(to right,transparent,#000 24%)}
